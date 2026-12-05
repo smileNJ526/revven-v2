@@ -1,0 +1,1 @@
+ALTER TABLE public.pending_video_jobs ADD COLUMN IF NOT EXISTS response_url TEXT, ADD COLUMN IF NOT EXISTS status_url TEXT;

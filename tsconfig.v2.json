@@ -1,0 +1,42 @@
+{
+  // Strict TypeScript program for the v2 architecture (src/v2) and its v1 seam (src/shared).
+  // v1 code stays on the loose tsconfig.app.json; every file this program reaches
+  // (including v1 kernel files re-exported by src/shared facades) is checked strict.
+  // Enforced in CI via `npm run typecheck:v2`. Contract: src/v2/ARCHITECTURE.md.
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    // Full strict suite. The parent config explicitly disables several of these,
+    // and explicit values beat what `strict: true` implies — so re-flip them one by one.
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "useUnknownInCatchVariables": true,
+
+    // Modern hardening.
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    // Guarantees all v2 syntax is type-strippable (no enums/namespaces/ctor
+    // parameter properties) — matches the SWC transpilation pipeline.
+    "erasableSyntaxOnly": true,
+
+    // vite/client: src/vite-env.d.ts lives outside this include set and
+    // src/integrations/supabase/client.ts reads import.meta.env.
+    // vitest/jest-dom: the v2 test tree (tests/v2) is part of this program.
+    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"],
+
+    // "paths" does not merge with the parent — redeclare the inherited
+    // mappings alongside the test-tree alias (@tests/* is vitest-only; the
+    // app build never resolves it).
+    "paths": {
+      "@/*": ["./src/*"],
+      "@tests/*": ["./tests/*"]
+    }
+  },
+  "include": ["src/v2", "src/shared", "tests/v2"],
+  // Must override the inherited app-config exclude (which lists exactly these dirs).
+  "exclude": []
+}

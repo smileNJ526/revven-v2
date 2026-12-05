@@ -1,0 +1,184 @@
+name: CI / Deploy
+
+# Single pipeline for validation and deployment. Previously split across
+# ci.yml (lint/test/build) and this file (test-core + deploys), which ran
+# `npm ci` 5x and `npm run build` 3x on every staging push. Now the work
+# happens once in `validate` and the deploy jobs consume its artifact.
+
+# Two deploy targets only: the GCE VM (staging) and Fly.io (production).
+# `feat/**` pushes are intentionally not built — those commits get validated
+# by the pull_request run instead, so nothing is checked twice.
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+    branches: [main, staging]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Superseded PR pushes are worth cancelling; deploys are not.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: 'npm'
+
+      # --include=dev: build tooling (vite, vitest, tsc) lives in devDependencies,
+      # which npm silently omits when NODE_ENV=production is set in the CI env
+      - name: Install dependencies
+        run: npm ci --include=dev
+
+      - name: Lint
+        run: npm run lint
+        continue-on-error: true
+
+      # The hard gate: strict typecheck over src/v2 + src/shared + tests/v2
+      - name: Typecheck v2 (strict)
+        run: npm run typecheck:v2
+
+      # TODO: drop continue-on-error to make the suite blocking. It passes
+      # locally (1514/1514) now that ContentCalendar is DB-backed, so this is
+      # likely safe to flip — left non-blocking here to preserve the previous
+      # behaviour rather than change policy in a refactor.
+      - name: Test (with coverage)
+        run: npm run test:coverage
+        continue-on-error: true
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            {
+              echo "## Test Coverage Report"
+              echo ""
+              echo '```'
+              jq -r '.total | "Statement Coverage: \(.statements.pct)%\nBranch Coverage: \(.branches.pct)%\nFunction Coverage: \(.functions.pct)%\nLine Coverage: \(.lines.pct)%"' coverage/coverage-summary.json
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Comment coverage on PR
+        if: github.event_name == 'pull_request'
+        uses: davelosert/vitest-coverage-report-action@v2
+
+      # Vite inlines env at build time. .env.staging is tracked (demo-only, see
+      # deploy/README.md) so the artifact this produces is deployable to the GCE
+      # box as-is. Production does not use this artifact — Fly rebuilds in Docker
+      # with its own build args.
+      - name: Build
+        run: |
+          if [ -f .env.staging ]; then cp .env.staging .env; fi
+          npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
+
+  # Staging deploys to the GCE demo VM (staging branch only — every push and
+  # merge into `staging` lands here). Consumes validate's artifact rather than
+  # rebuilding. Config and deploy key are tracked in-repo (.env.staging,
+  # deploy/gce_staging_key) so no GitHub secrets are needed; both are
+  # disposable along with the VM — see deploy/README.md for teardown.
+  deploy-staging:
+    name: Deploy staging (GCE)
+    runs-on: ubuntu-latest
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref_name == 'staging'
+    steps:
+      # Needed for deploy/gce_staging_key — no npm install, no rebuild.
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      # git does not preserve 0600, and ssh refuses a world-readable key
+      - name: Configure SSH
+        env:
+          DEPLOY_HOST: 34.73.37.232
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          install -m 600 deploy/gce_staging_key ~/.ssh/gce_deploy
+          ssh-keyscan -t ed25519 "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      # The VM only ever receives built assets — an e2-micro (964 MB RAM)
+      # cannot run the Vite build itself.
+      - name: Deploy dist/ to the VM
+        env:
+          DEPLOY_HOST: 34.73.37.232
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/gce_deploy -o IdentitiesOnly=yes" \
+            dist/ "deploy@$DEPLOY_HOST:/var/www/revven-prompter/"
+
+  deploy-production:
+    name: Deploy production (Fly.io)
+    runs-on: ubuntu-latest
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref_name == 'main'
+    environment: production
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy to Fly.io (production)
+        run: |
+          flyctl deploy --remote-only \
+            --config fly.production.toml \
+            --build-arg VITE_SUPABASE_URL="${{ secrets.VITE_SUPABASE_URL }}" \
+            --build-arg VITE_SUPABASE_PUBLISHABLE_KEY="${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}" \
+            --build-arg VITE_SUPABASE_PROJECT_ID="${{ secrets.VITE_SUPABASE_PROJECT_ID }}" \
+            --build-arg VITE_CHAT_API_URL="${{ secrets.VITE_CHAT_API_URL }}"
+
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    needs: deploy-production
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create GitHub release
+        run: |
+          TAG="v${{ github.run_number }}"
+          gh release create "$TAG" \
+            --target "${{ github.sha }}" \
+            --title "Release $TAG" \
+            --generate-notes

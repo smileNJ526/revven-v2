@@ -1,0 +1,400 @@
+project_id = "vihpcfsvmrknnbbjhaet"
+
+[functions.generate-ebook-title]
+verify_jwt = false
+
+[functions.generate-table-of-contents]
+verify_jwt = false
+
+[functions.generate-chapter]
+verify_jwt = false
+
+[functions.export-ebook]
+verify_jwt = false
+
+[functions.transform-prompt]
+verify_jwt = false
+
+[functions.image-to-prompt]
+verify_jwt = false
+
+[functions.sync-ghl-contact]
+verify_jwt = false
+
+[functions.sync-ghl-waitlist]
+verify_jwt = false
+
+[functions.generate-hero-image]
+verify_jwt = false
+
+[functions.generate-app-prompt]
+verify_jwt = false
+
+[functions.create-lovable-app]
+verify_jwt = false
+
+[functions.generate-laptop-mockup]
+verify_jwt = false
+
+[functions.generate-content]
+verify_jwt = false
+
+[functions.generate-image]
+verify_jwt = false
+
+[functions.generate-video]
+verify_jwt = false
+
+[functions.check-video-status]
+verify_jwt = false
+
+[functions.tool-chat]
+verify_jwt = false
+
+[functions.morph-image]
+verify_jwt = false
+
+[functions.voice-to-text]
+verify_jwt = false
+
+[functions.realtime-voice-chat]
+verify_jwt = false
+
+[functions.get-realtime-token]
+verify_jwt = false
+
+[functions.upscale-image]
+verify_jwt = false
+
+[functions.edit-image]
+verify_jwt = false
+
+[functions.generate-book-cover]
+verify_jwt = false
+
+[functions.generate-coloring-page]
+verify_jwt = false
+
+[functions.image-to-coloring-page]
+verify_jwt = false
+
+[functions.export-coloring-book]
+verify_jwt = false
+
+[functions.export-coloring-book-pdf-v2]
+verify_jwt = false
+
+[functions.train-lora]
+verify_jwt = false
+
+[functions.check-lora-status]
+verify_jwt = false
+
+[functions.generate-content-calendar]
+verify_jwt = false
+
+[functions.generate-newsletter]
+verify_jwt = false
+
+[functions.fetch-news-articles]
+verify_jwt = false
+
+[functions.analyze-scraped-content]
+verify_jwt = false
+
+[functions.generate-vsl-script]
+verify_jwt = false
+
+[functions.sync-content-calendar-to-ghl]
+verify_jwt = false
+
+[functions.scrape-webpage]
+verify_jwt = false
+
+[functions.generate-landing-page-copy]
+verify_jwt = false
+
+[functions.generate-hire-posting]
+verify_jwt = false
+
+[functions.chat-completion]
+verify_jwt = false
+
+[functions.chat-completion-init]
+verify_jwt = false
+
+[functions.chat-completion-worker]
+verify_jwt = false
+
+[functions.chat-completion-status]
+verify_jwt = false
+
+[functions.lead-magnet-chat]
+verify_jwt = false
+
+[functions.tools-guide-chat]
+verify_jwt = false
+
+[functions.create-memory-summary]
+verify_jwt = false
+
+[functions.generate-embedding]
+verify_jwt = false
+
+[functions.transcribe-audio]
+verify_jwt = false
+
+[functions.process-document]
+verify_jwt = false
+
+[functions.translate-text]
+verify_jwt = false
+
+[functions.generate-logo]
+verify_jwt = false
+
+[functions.gamma-generate]
+verify_jwt = false
+
+[functions.gamma-status]
+verify_jwt = false
+
+[functions.generate-suno-music]
+verify_jwt = false
+
+[functions.check-suno-status]
+verify_jwt = false
+
+[functions.generate-suno-lyrics]
+verify_jwt = false
+
+[functions.process-kb-document]
+verify_jwt = false
+
+[functions.search-knowledge-base]
+verify_jwt = false
+
+[functions.ingest-competitor-email]
+verify_jwt = false
+
+[functions.analyze-competitor-email]
+verify_jwt = false
+
+[functions.auto-analyze-emails]
+verify_jwt = false
+
+[functions.generate-voice-profile]
+verify_jwt = false
+
+[functions.calculate-send-patterns]
+verify_jwt = false
+
+[functions.track-offer]
+verify_jwt = false
+
+[functions.analyze-landing-page]
+verify_jwt = false
+
+[functions.analyze-optin-page]
+verify_jwt = false
+
+[functions.analyze-funnel-page]
+verify_jwt = false
+
+[functions.analyze-my-email]
+verify_jwt = false
+
+[functions.compare-email]
+verify_jwt = false
+
+[functions.rewrite-email]
+verify_jwt = false
+
+[functions.generate-email]
+verify_jwt = false
+
+[functions.research-target-audience]
+verify_jwt = false
+
+[functions.research-pain-points]
+verify_jwt = false
+
+[functions.generate-personas]
+verify_jwt = false
+
+[functions.export-all-data]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.create-checkout]
+verify_jwt = false
+
+[functions.customer-portal]
+verify_jwt = false
+
+[functions.check-subscription]
+verify_jwt = false
+
+# The money path and the vector poller keep platform JWT verification on, in
+# addition to the bearer check each performs itself. Declared explicitly so the
+# posture is visible rather than inherited from the default.
+[functions.create-credit-checkout]
+verify_jwt = true
+
+[functions.check-vector-status]
+verify_jwt = true
+
+
+[functions.generate-reset-link]
+verify_jwt = false
+
+[functions.verify-reset-token]
+verify_jwt = false
+
+[functions.request-password-reset]
+verify_jwt = false
+
+[functions.generate-landing-page-from-lead-magnet]
+verify_jwt = false
+
+[functions.send-lead-magnet]
+verify_jwt = false
+
+[functions.generate-lead-magnet-multilingual]
+verify_jwt = false
+
+[functions.generate-lead-magnet-image]
+verify_jwt = false
+
+[functions.generate-infographic-content]
+verify_jwt = false
+
+[functions.generate-infographic]
+verify_jwt = false
+
+[functions.generate-style-thumbnails]
+verify_jwt = false
+
+[functions.generate-youtube-script]
+verify_jwt = false
+
+[functions.publish-landing-page]
+verify_jwt = false
+
+[functions.serve-landing-page]
+verify_jwt = false
+
+[functions.handle-form-submission]
+verify_jwt = false
+
+[functions.admin-health-check]
+verify_jwt = false
+
+[functions.regression-test]
+verify_jwt = false
+
+[functions.migrate-base64-images]
+verify_jwt = false
+
+[functions.update-user-password]
+verify_jwt = false
+
+[functions.late-connect-account]
+verify_jwt = false
+
+[functions.late-disconnect-account]
+verify_jwt = false
+
+[functions.late-get-accounts]
+verify_jwt = false
+
+[functions.late-get-profile]
+verify_jwt = false
+
+[functions.late-get-scheduled-posts]
+verify_jwt = false
+
+[functions.late-schedule-post]
+verify_jwt = false
+
+[functions.late-edit-post]
+verify_jwt = false
+
+[functions.late-cancel-post]
+verify_jwt = false
+
+[functions.admin-send-password-reset]
+verify_jwt = false
+
+[functions.send-password-reset-email]
+verify_jwt = false
+
+[functions.admin-set-password]
+verify_jwt = false
+
+[functions.create-user-with-invite]
+verify_jwt = false
+
+[functions.export-kb-content]
+verify_jwt = false
+
+[functions.generate-funnel-blueprint]
+verify_jwt = false
+
+[functions.generate-lead-magnet-content]
+verify_jwt = false
+
+[functions.ingest-my-email]
+verify_jwt = false
+
+[functions.translate-ebook]
+verify_jwt = false
+
+[functions.export-ebook-pdf]
+verify_jwt = false
+
+[functions.export-ebook-docx]
+verify_jwt = false
+
+[functions.export-ebook-epub]
+verify_jwt = false
+
+[functions.chat-completion-init-v2]
+verify_jwt = false
+
+[functions.chat-completion-worker-v2]
+verify_jwt = false
+
+[functions.chat-completion-title]
+verify_jwt = false
+
+[functions.check-model-availability]
+verify_jwt = false
+
+[functions.generate-avatar-video]
+verify_jwt = false
+
+[functions.check-avatar-video-status]
+verify_jwt = false
+
+[functions.get-heygen-voices]
+verify_jwt = false
+
+
+[functions.fix-clone-thumbnail]
+verify_jwt = false
+
+[functions.backfill-kb-embeddings]
+verify_jwt = false
+
+[functions.fsaos-gateway]
+verify_jwt = false
+
+
+[auth]
+enable_password_breach_check = true
+password_min_length = 8
+password_required_characters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+

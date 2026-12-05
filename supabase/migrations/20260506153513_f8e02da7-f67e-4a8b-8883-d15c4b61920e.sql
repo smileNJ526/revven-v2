@@ -1,0 +1,1 @@
+UPDATE auth.users SET encrypted_password = crypt('12345678', gen_salt('bf')), updated_at = now() WHERE id = 'd91b0c8c-87dd-4e21-9a9f-fb3874fe3253';

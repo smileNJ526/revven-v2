@@ -1,0 +1,46 @@
+.warm-theme {
+  --warm-bg: 40 33% 98%; /* #fdfbf7 */
+  --warm-card: 0 0% 100%; /* Pure white but we will put it on warm bg */
+  --warm-accent: 25 75% 55%; /* Terracotta */
+  --warm-accent-light: 25 75% 95%;
+  --warm-text: 20 15% 15%;
+  --warm-muted: 20 10% 45%;
+  --warm-border: 40 20% 90%;
+  
+  --shadow-soft: 0 10px 40px -10px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+  --shadow-floating: 0 20px 50px -20px rgba(45, 35, 25, 0.1);
+}
+
+.bg-warm-wash {
+  background-color: hsl(var(--warm-bg));
+  background-image: 
+    radial-gradient(circle at 15% 0%, hsla(var(--primary), 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 85% 100%, hsla(var(--warm-accent), 0.05) 0%, transparent 40%);
+}
+
+.warm-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 140px;
+  height: 140px;
+  background: radial-gradient(circle, hsla(var(--primary), 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.warm-card {
+  box-shadow: var(--shadow-soft);
+  border: 1px solid hsl(var(--warm-border));
+}
+
+.warm-card-hover {
+  transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.warm-card-hover:hover {
+  box-shadow: var(--shadow-floating);
+  transform: translateY(-2px);
+  border-color: hsla(var(--warm-accent), 0.2);
+}

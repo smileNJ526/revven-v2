@@ -1,0 +1,158 @@
+/**
+ * v2 design tokens — the ported "Revven" theme.
+ *
+ * These are the real v2 design-language values, ported from the original v2
+ * theme (src/styles/v2-theme.css) so the foundation experience matches today's
+ * /v2 look. Change values HERE and nowhere else. The variable names are the
+ * same shadcn semantic names v1 uses (src/index.css), so every existing
+ * Tailwind utility (bg-background, text-foreground, border-border, ...) works
+ * unchanged inside v2 — but the values are scoped to `.v2-root`, so v1's look
+ * is untouched (CSS custom properties resolve from the nearest ancestor).
+ *
+ * Dark mode composes with the existing next-themes setup: `.dark` is set on
+ * <html>, so `.dark .v2-root` overrides apply automatically.
+ *
+ * Rules (see src/v2/ARCHITECTURE.md):
+ * - All colors are HSL triplets, consumed as hsl(var(--x)).
+ * - Never use v1-only vars in v2 (--gradient-*, --glow-*, --sidebar-*,
+ *   --electric-glow-*) or v1 component classes (.glass-card, .gradient-text,
+ *   .btn-glow, .input-glow): they are not defined here and would silently
+ *   inherit v1 values.
+ * - This file is imported ONLY by src/v2/V2App.tsx, so it ships with the lazy
+ *   v2 chunk and never loads for v1-only visitors.
+ */
+/* .v2-scope carries the SAME variables but no paint — use it to wrap content
+   rendered in portals outside .v2-root (sonner toasts, future dialogs). */
+.v2-root,
+.v2-scope {
+  --background: 210 22.1% 96.5%;
+  --foreground: 210 29.7% 14.5%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 210 29.7% 14.5%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 210 29.7% 14.5%;
+
+  --primary: 186.5 83.1% 32.8%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 200 24.1% 90.2%;
+  --secondary-foreground: 210 29.7% 14.5%;
+
+  --muted: 206.7 25.7% 93.1%;
+  --muted-foreground: 206.9 13.8% 41.4%;
+
+  --accent: 187.8 41.9% 89.2%;
+  --accent-foreground: 186.8 79.8% 21.6%;
+
+  --destructive: 346.8 77.1% 49.8%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 205 20.7% 88.6%;
+  --input: 206.2 15.7% 80%;
+  --ring: 186.5 83.1% 32.8%;
+
+  /* Status colors (notifications etc.) — consumed via arbitrary values,
+     e.g. text-[hsl(var(--success))]; danger reuses --destructive. Not part of
+     the Revven palette, so kept as semantic defaults. */
+  --success: 142 71% 35%;
+  --warning: 38 92% 45%;
+  --info: 217 91% 55%;
+
+  /* Chart series — the Revven palette (ported from src/styles/v2-theme.css).
+     Assign slots in fixed categorical order; never cycle or reassign. Keep
+     visible value labels on every chart (legend numbers, sr-only table twin,
+     or adjacent stat tiles) so lower-contrast slots stay readable. */
+  --chart-1: 186.5 83.1% 32.8%;
+  --chart-2: 187.9 85.7% 53.3%;
+  --chart-3: 346.8 77.1% 49.8%;
+  --chart-4: 158.9 82.4% 33.8%;
+
+  --radius: 0.75rem;
+}
+
+/* Paint only on the app root; .v2-scope stays paint-free so portal wrappers
+   don't draw a background box behind rounded content. */
+.v2-root {
+  /* Outfit is loaded (via @fontsource) by src/v2/V2App.tsx. */
+  font-family: "Outfit", system-ui, -apple-system, sans-serif;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.v2-scope {
+  font-family: "Outfit", system-ui, -apple-system, sans-serif;
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────────
+   Conventions (see ARCHITECTURE.md §9): 150ms color/hover transitions,
+   200ms content entrances, 300ms drawer/overlay transforms. Everything is
+   wrapped in prefers-reduced-motion so motion-sensitive users get instant
+   state changes; interactive Tailwind transitions add motion-reduce:
+   variants at the component level. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Cross-fade the scoped surface when the theme flips. */
+  .v2-root {
+    transition:
+      background-color 300ms ease,
+      color 300ms ease;
+  }
+
+  /* Route-content entrance; applied by V2Layout, keyed by pathname. */
+  .v2-fade-in {
+    animation: v2-fade-in 200ms ease-out both;
+  }
+
+  @keyframes v2-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+.dark .v2-root,
+.dark .v2-scope {
+  --background: 216 17.8% 11%;
+  --foreground: 214.3 14.9% 90.8%;
+
+  --card: 215 16.2% 14.5%;
+  --card-foreground: 214.3 14.9% 90.8%;
+
+  --popover: 215 16.2% 14.5%;
+  --popover-foreground: 214.3 14.9% 90.8%;
+
+  --primary: 186.1 62.2% 46.7%;
+  --primary-foreground: 214.3 18.9% 7.3%;
+
+  --secondary: 216 15.5% 19%;
+  --secondary-foreground: 214.3 14.9% 90.8%;
+
+  --muted: 216.9 15% 17.1%;
+  --muted-foreground: 213.3 9.2% 61.6%;
+
+  --accent: 190 33.4% 17.6%;
+  --accent-foreground: 187.2 63.3% 69%;
+
+  --destructive: 349.2 82.8% 65.9%;
+  --destructive-foreground: 214.3 18.9% 7.3%;
+
+  --border: 216 13.5% 21.8%;
+  --input: 215.3 12.1% 27.6%;
+  --ring: 186.1 62.2% 46.7%;
+
+  --success: 142 71% 45%;
+  --warning: 38 92% 55%;
+  --info: 217 91% 65%;
+
+  /* Chart series, dark surface (Revven palette). */
+  --chart-1: 186.1 62.2% 46.7%;
+  --chart-2: 187.2 63.3% 69%;
+  --chart-3: 349.2 82.8% 65.9%;
+  --chart-4: 156.8 48.2% 51.6%;
+}

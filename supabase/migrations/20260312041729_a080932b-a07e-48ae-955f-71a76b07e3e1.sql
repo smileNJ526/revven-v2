@@ -1,0 +1,1 @@
+UPDATE public.trained_loras SET thumbnail_url = NULL WHERE id = 'ac8e0ecb-8ad6-4ce6-b06c-0ac9dbef2dbd';

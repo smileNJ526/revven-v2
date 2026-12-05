@@ -1,0 +1,4 @@
+CREATE POLICY "Admins only - select" ON public.user_images_base64_backup FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'::app_role));
+CREATE POLICY "Admins only - insert" ON public.user_images_base64_backup FOR INSERT TO authenticated WITH CHECK (public.has_role(auth.uid(), 'admin'::app_role));
+CREATE POLICY "Admins only - update" ON public.user_images_base64_backup FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin'::app_role)) WITH CHECK (public.has_role(auth.uid(), 'admin'::app_role));
+CREATE POLICY "Admins only - delete" ON public.user_images_base64_backup FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'::app_role));

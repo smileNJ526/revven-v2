@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "revven-prompter",
+  "compatibility_date": "2026-07-22",
+
+  // Assets-only Worker: serves the Vite build output as a static SPA.
+  // Built by Workers Builds (bun run build), deployed with
+  // `npx wrangler versions upload` on the staging branch.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}

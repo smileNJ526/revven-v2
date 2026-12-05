@@ -1,0 +1,1 @@
+DELETE FROM public.tools WHERE title = 'Sora 2 Prompt Creator';

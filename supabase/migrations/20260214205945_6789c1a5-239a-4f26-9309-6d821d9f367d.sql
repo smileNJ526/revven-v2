@@ -1,0 +1,1 @@
+ALTER TABLE public.coloring_book_projects ADD COLUMN IF NOT EXISTS is_public boolean DEFAULT false;

@@ -1,0 +1,151 @@
+/* ─────────────────────────────────────────────────────────────
+   Revven v2 — "Gilded Night" theme
+   A DROP-IN REPLACEMENT for src/styles/v2-theme.css.
+
+   Same variable names, same .v2-theme / .v2-theme.dark scoping,
+   same HSL-fragment format. Only colour and type change —
+   every layout, spacing and radius value is left alone, so no
+   component markup needs to be touched.
+   ───────────────────────────────────────────────────────────── */
+
+/* Fonts are scoped to this group, not added to the shared index.html */
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap");
+
+/* ── Light: "Gilded Day" — warm paper, same single metal ───── */
+.v2-theme {
+    --background: 40 37.5% 96.9%;
+    --foreground: 40 13% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 40 13% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 40 13% 9%;
+    --primary: 40 66% 39.2%;
+    --primary-foreground: 40 37.5% 96.9%;
+    --secondary: 40 22% 92.5%;
+    --secondary-foreground: 40 13% 9%;
+    --muted: 40 20% 93.5%;
+    --muted-foreground: 40 8% 42%;
+    --accent: 40 45% 89%;
+    --accent-foreground: 40 66% 28%;
+    --destructive: 2 64.5% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 40 18% 87%;
+    --input: 40 15% 80%;
+    --ring: 40 66% 39.2%;
+    --chart-1: 40 66% 39.2%;
+    --chart-2: 40 80.6% 60%;
+    --chart-3: 2 64.5% 48%;
+    --chart-4: 152 32% 40%;
+    --chart-5: 40 8% 42%;
+    --radius: 0.75rem;
+    --sidebar: 40 28% 94.5%;
+    --sidebar-foreground: 40 12% 22%;
+    --sidebar-primary: 40 66% 39.2%;
+    --sidebar-primary-foreground: 40 37.5% 96.9%;
+    --sidebar-accent: 40 45% 89%;
+    --sidebar-accent-foreground: 40 66% 28%;
+    --sidebar-border: 40 18% 87%;
+    --sidebar-ring: 40 66% 39.2%;
+    --font-sans: Inter, system-ui, sans-serif;
+    --font-serif: "Playfair Display", Georgia, serif;
+    --font-mono: "Geist Mono", ui-monospace, monospace;
+    --shadow-color: #2a1f0c;
+    --shadow-opacity: 0.10;
+    --shadow-blur: 3px;
+    --shadow-spread: 0px;
+    --shadow-offset-x: 0;
+    --shadow-offset-y: 1px;
+    --letter-spacing: 0em;
+    --spacing: 0.25rem;
+    --shadow-2xs: 0 1px 3px 0px hsl(38 40% 8% / 0.05);
+    --shadow-xs: 0 1px 3px 0px hsl(38 40% 8% / 0.05);
+    --shadow-sm: 0 1px 3px 0px hsl(38 40% 8% / 0.10), 0 1px 2px -1px hsl(38 40% 8% / 0.10);
+    --shadow: 0 1px 3px 0px hsl(38 40% 8% / 0.10), 0 1px 2px -1px hsl(38 40% 8% / 0.10);
+    --shadow-md: 0 1px 3px 0px hsl(38 40% 8% / 0.10), 0 2px 4px -1px hsl(38 40% 8% / 0.10);
+    --shadow-lg: 0 1px 3px 0px hsl(38 40% 8% / 0.10), 0 4px 6px -1px hsl(38 40% 8% / 0.10);
+    --shadow-xl: 0 1px 3px 0px hsl(38 40% 8% / 0.10), 0 8px 10px -1px hsl(38 40% 8% / 0.10);
+    --shadow-2xl: 0 1px 3px 0px hsl(38 40% 8% / 0.26);
+    --tracking-normal: 0em;
+    font-family: Inter, system-ui, sans-serif;
+    letter-spacing: var(--letter-spacing, 0em);
+}
+
+/* ── Dark: "Gilded Night" — the reference look ─────────────── */
+.v2-theme.dark {
+    --background: 240 4.3% 2.7%;
+    --foreground: 43 26.9% 95.1%;
+    --card: 240 8.1% 7.3%;
+    --card-foreground: 43 26.9% 95.1%;
+    --popover: 240 8.1% 9.8%;
+    --popover-foreground: 43 26.9% 95.1%;
+    --primary: 39 66.7% 55.3%;
+    --primary-foreground: 38 73.3% 5.9%;
+    --secondary: 240 8.1% 9.8%;
+    --secondary-foreground: 43 26.9% 95.1%;
+    --muted: 240 7.7% 12.7%;
+    /* Kept light enough that the app's existing text-muted-foreground/70 and
+       /60 treatments still clear WCAG AA on these near-black surfaces. */
+    --muted-foreground: 40 10% 68%;
+    --accent: 39 30% 12%;
+    --accent-foreground: 40 80.6% 69.6%;
+    --destructive: 2 64.5% 58%;
+    --destructive-foreground: 43 26.9% 95.1%;
+    --border: 240 7.7% 12.7%;
+    --input: 240 8.5% 18.4%;
+    --ring: 39 66.7% 55.3%;
+    --chart-1: 39 66.7% 55.3%;
+    --chart-2: 40 80.6% 69.6%;
+    --chart-3: 2 64.5% 58%;
+    --chart-4: 152 45% 48%;
+    --chart-5: 40 10% 68%;
+    --radius: 0.75rem;
+    --sidebar: 240 9.1% 4.3%;
+    --sidebar-foreground: 43 15% 72%;
+    --sidebar-primary: 39 66.7% 55.3%;
+    --sidebar-primary-foreground: 38 73.3% 5.9%;
+    --sidebar-accent: 39 30% 12%;
+    --sidebar-accent-foreground: 40 80.6% 69.6%;
+    --sidebar-border: 240 7.7% 12.7%;
+    --sidebar-ring: 39 66.7% 55.3%;
+    --font-sans: Inter, system-ui, sans-serif;
+    --font-serif: "Playfair Display", Georgia, serif;
+    --font-mono: "Geist Mono", ui-monospace, monospace;
+    --shadow-color: #000000;
+    --shadow-opacity: 0.5;
+    --shadow-blur: 3px;
+    --shadow-spread: 0px;
+    --shadow-offset-x: 0;
+    --shadow-offset-y: 1px;
+    --letter-spacing: 0em;
+    --spacing: 0.25rem;
+    --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.30);
+    --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.30);
+    --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.50), 0 1px 2px -1px hsl(0 0% 0% / 0.50);
+    --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.50), 0 1px 2px -1px hsl(0 0% 0% / 0.50);
+    --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.50), 0 2px 4px -1px hsl(0 0% 0% / 0.50);
+    --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.50), 0 4px 6px -1px hsl(0 0% 0% / 0.50);
+    --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.50), 0 8px 10px -1px hsl(0 0% 0% / 0.50);
+    --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.70);
+}
+
+/* ── Typography: the only non-colour change ────────────────────
+   Headings pick up the Didone serif. This is a type assignment,
+   not a layout rule — no sizes, margins or weights are altered
+   beyond dropping the serif to 400, which it needs to read right. */
+.v2-theme h1,
+.v2-theme h2,
+.v2-theme h3,
+.v2-theme .v2-display {
+    font-family: var(--font-serif);
+    font-weight: 400;
+}
+
+/* Buttons, inputs and controls stay in the sans — the serif is for
+   nouns, never for actions. */
+.v2-theme button,
+.v2-theme input,
+.v2-theme textarea,
+.v2-theme select,
+.v2-theme label {
+    font-family: var(--font-sans);
+}

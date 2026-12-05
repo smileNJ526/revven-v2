@@ -1,0 +1,4925 @@
+[
+  {
+    "name": "add-to-library",
+    "description": "Headless server-side 'save to library' — inserts a generated image or video into the caller's library tables on behalf of an agent, idempotently, returning the canonical resource identifier.",
+    "auth": "user-jwt (expects a session minted by fsaos-gateway)",
+    "tier_gating": "specific-feature-flag (images require role in admin | elite_member | beast; videos ungated)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "media_type",
+        "url"
+      ],
+      "properties": {
+        "media_type": {
+          "type": "string",
+          "enum": [
+            "image",
+            "video"
+          ]
+        },
+        "url": {
+          "type": "string"
+        },
+        "fsaos_ref": {
+          "type": "string",
+          "description": "UUID of the FSAOS asset to echo-link"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "prompt_used": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "model_used": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "thumbnail_url": {
+          "type": "string",
+          "description": "video only"
+        },
+        "duration_seconds": {
+          "type": "number",
+          "description": "video only"
+        },
+        "workspace_id": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "ok": "true",
+      "created": "false when the row already existed (idempotent)",
+      "resource": "{source_table, source_id, url} — the canonical identifier triple"
+    },
+    "writes_table": "user_images or user_videos",
+    "output_kind": "record",
+    "notes": "The reference implementation for the response-identifier contract: it already returns source_table + source_id + url. Runs all DB work through a user-scoped client so RLS enforces ownership — unlike nearly every sibling, which uses service-role. Idempotency via unique-constraint (23505) catch plus read-back on fsaos_ref or url. CALLER FLOW: No call site in src/. Its only caller is fsaos-gateway, proxying an external agent acting on behalf of a user. It is the headless mirror of the write the browser performs itself today (see generate-image flow_detail) - which is exactly why it exists."
+  },
+  {
+    "name": "admin-health-check",
+    "description": "Admin diagnostic that checks storage buckets and RLS infrastructure and returns a status report with recommendations.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (admin role in user_roles)",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "description": "No body; auth header only"
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "status": "overall health status",
+      "timestamp": "ISO time of check",
+      "checks": "per-check results (storage_buckets, infrastructure_function)",
+      "recommendations": "suggested fixes"
+    },
+    "writes_table": null,
+    "output_kind": "record",
+    "notes": "verify_jwt=false at the gateway, so JWT and admin checks are fully manual in the handler. CALLER FLOW: useInfrastructureHealthCheck.ts:42 - bodyless diagnostics call on the admin panel."
+  },
+  {
+    "name": "admin-send-password-reset",
+    "description": "Generates a Supabase recovery link and sends a branded reset email via Resend, for admin or service callers.",
+    "auth": "service (also accepts an admin user JWT)",
+    "tier_gating": "specific-feature-flag (admin role, or apikey header equal to the service-role key)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "email"
+      ],
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "message": "confirmation",
+      "emailResponse": "raw Resend response"
+    },
+    "writes_table": null,
+    "output_kind": "action",
+    "notes": "appears unused — no src/ callers, only config.toml. Near-duplicate of send-password-reset-email; one of the two should go. WEIRD: accepts the service-role key in the apikey header as an auth bypass. CALLER FLOW: No client call site; handler mints a link and emails it but nothing in the UI triggers it. Dormant."
+  },
+  {
+    "name": "admin-set-password",
+    "description": "Admin-only direct password set for a user by email, bypassing the reset-link flow.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (has_role admin)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "email",
+        "password"
+      ],
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "message": "confirmation"
+    },
+    "writes_table": null,
+    "output_kind": "action",
+    "notes": "Looks the target up in profiles.email, then falls back to a full listUsers scan — slow at current user counts. Should never be agent-callable. CALLER FLOW: Admin.tsx:389 with {email,password}; admin-facing, not end-user self-service."
+  },
+  {
+    "name": "analyze-competitor-email",
+    "description": "Runs an AI copywriting analysis (framework, hooks, CTAs, scoring, recommendations) on one ingested competitor email and stores the result.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "email_id"
+      ],
+      "properties": {
+        "email_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean"
+    },
+    "writes_table": "competitor_email_analysis; competitor_emails (is_analyzed)",
+    "output_kind": "record",
+    "notes": "Ownership enforced via the competitors.user_id join. google/gemini-2.5-flash, logs usage. Non-fatal side effects: chains track-offer and analyze-landing-page. WEIRD: writes two tables and triggers two more functions but returns only {success:true} — no id to card. CALLER FLOW: CompetitorEmailDetail.tsx:713 'Analyze Now' with {email_id}; fire-and-forget, UI re-reads the row through normal queries rather than a second call."
+  },
+  {
+    "name": "analyze-funnel-page",
+    "description": "Scrapes a competitor funnel page and extracts offer, pricing, CTA, and conversion tactics onto the funnel page record.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "funnel_page_id"
+      ],
+      "properties": {
+        "funnel_page_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "analysis": "structured page analysis object"
+    },
+    "writes_table": "competitor_funnel_pages",
+    "output_kind": "record",
+    "notes": "Ownership enforced. Requires EBOOK_FIRECRAWL_API_KEY. No usage logging, so this AI cost is untracked. CALLER FLOW: FunnelPagesTab.tsx:103."
+  },
+  {
+    "name": "analyze-landing-page",
+    "description": "Scrapes the landing page behind a competitor email's CTA and assesses offer, structure, and message-match with the email.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "email_id",
+        "cta_url"
+      ],
+      "properties": {
+        "email_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "cta_url": {
+          "type": "string"
+        },
+        "email_subject": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "analysis": "structured landing page analysis object"
+    },
+    "writes_table": "landing_page_analysis",
+    "output_kind": "record",
+    "notes": "Ownership enforced through competitor_emails -> competitors. Fails soft with success:false when the Firecrawl key is missing. No usage logging. CALLER FLOW: LandingPagesTab.tsx:169. Also called server-side from analyze-competitor-email."
+  },
+  {
+    "name": "analyze-my-email",
+    "description": "Runs the competitor-email analysis on one of the user's own emails for self-benchmarking.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "myEmailId"
+      ],
+      "properties": {
+        "myEmailId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "analysis": "structured email analysis object"
+    },
+    "writes_table": "my_email_analysis; my_emails (is_analyzed)",
+    "output_kind": "record",
+    "notes": "Ownership enforced. Logs usage. No UI caller — invoked only by the ingest-my-email webhook. Note the camelCase myEmailId here versus snake_case email_id in the competitor twin. CALLER FLOW: No client invoke; called function-to-function from ingest-my-email."
+  },
+  {
+    "name": "analyze-optin-page",
+    "description": "Scrapes a competitor's opt-in page and extracts form fields, trust elements, social proof, and conversion tactics.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "competitor_id"
+      ],
+      "properties": {
+        "competitor_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "analysis": "structured opt-in page analysis object"
+    },
+    "writes_table": "competitor_optin_page_analysis",
+    "output_kind": "record",
+    "notes": "Ownership enforced. Requires EBOOK_FIRECRAWL_API_KEY. Upserts (update-if-exists). No usage logging. CALLER FLOW: Two independent single call sites: AddCompetitorModal.tsx:119 auto-fires after the competitor row is inserted (passing competitor_id), OptinPageTab.tsx:103 re-triggers manually."
+  },
+  {
+    "name": "analyze-scraped-content",
+    "description": "Turns already-scraped markdown plus free-text instructions into an AI markdown insight report.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "markdown",
+        "metadata"
+      ],
+      "properties": {
+        "markdown": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "sourceURL": {
+              "type": "string"
+            }
+          }
+        },
+        "instructions": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "WebScraper page: the client first calls scrape-webpage (ScrapeForm) to obtain {markdown, metadata} held in page state (WebScraper.tsx scrapeResult), then AIAnalysis.tsx:29 invokes analyze-scraped-content with that same markdown/metadata plus free-text instructions. The scrape payload is what carries between calls - there is no shared job id.",
+    "server_execution": "sync",
+    "output_shape": {
+      "analysis": "markdown-formatted analysis text"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "openai/gpt-5-mini via the gateway. No persistence, no usage logging."
+  },
+  {
+    "name": "auto-analyze-emails",
+    "description": "Batch-triggers analysis for up to 5 unanalyzed competitor emails to clear a backlog.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "processed": "count found",
+      "successful": "count succeeded",
+      "failed": "count failed",
+      "results": "per-email results"
+    },
+    "writes_table": null,
+    "output_kind": "action",
+    "notes": "SECURITY: auth is checked but the SELECT is not scoped to the caller — it scans is_analyzed=false across ALL competitor_emails, so one user's poll can analyze (and bill against) another tenant's rows. Flagging as the most serious finding in this batch; recommend fixing independently of the declaration work. CALLER FLOW: AutoAnalysisStatus.tsx:58 - bodyless manual 'run now' trigger for an otherwise cron-driven sweep."
+  },
+  {
+    "name": "backfill-kb-embeddings",
+    "description": "Maintenance batch that regenerates embeddings for knowledge_base_chunks rows missing them.",
+    "auth": "public (shared-secret admin_token in body)",
+    "tier_gating": "specific-feature-flag (BACKFILL_ADMIN_TOKEN secret must match)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "kb_ids",
+        "admin_token"
+      ],
+      "properties": {
+        "kb_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "admin_token": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "ok": "boolean",
+      "results": "map of kbId to {processed, failed}"
+    },
+    "writes_table": "knowledge_base_chunks",
+    "output_kind": "action",
+    "notes": "appears unused — manual ops tool. WEIRD: the only function on the surface authenticated by a shared secret in the request body rather than a JWT. CALLER FLOW: No src/ call sites; admin/cron maintenance."
+  },
+  {
+    "name": "calculate-send-patterns",
+    "description": "Computes a competitor's sending cadence (weekly average, common day and hour, distributions) from their email history.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "competitor_id"
+      ],
+      "properties": {
+        "competitor_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "avg_emails_per_week": "number",
+      "most_common_send_day": "string or null",
+      "most_common_send_time": "string or null",
+      "day_distribution": "array of {day,count,percentage}",
+      "time_distribution": "array of {hour,time,count,percentage}",
+      "total_emails": "number",
+      "date_range": "{first,last}"
+    },
+    "writes_table": "competitors",
+    "output_kind": "record",
+    "notes": "Pure computation, no AI. Returns 400 with fewer than 2 emails. Cleanest structured response in this batch. CALLER FLOW: SendPatternsTab.tsx:43 - auto-run on mount and re-run via 'Recalculate'; each is an independent request/response."
+  },
+  {
+    "name": "chat-completion",
+    "description": "Core multi-provider LLM streaming endpoint (OpenAI, Anthropic, OpenRouter, xAI, Lovable Gateway) powering the main chat, including tool-calling, web search, and citation linking.",
+    "auth": "user-jwt (also accepts the service-role key for internal worker calls, in which case userId must be in the body)",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "messages"
+      ],
+      "properties": {
+        "messages": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string"
+              },
+              "content": {}
+            }
+          }
+        },
+        "model": {
+          "type": "string",
+          "default": "gpt-5.2"
+        },
+        "isGeneratingTitle": {
+          "type": "boolean"
+        },
+        "memories": {
+          "type": "array"
+        },
+        "userId": {
+          "type": "string",
+          "description": "required only for service-role callers"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync (streaming)",
+    "output_shape": {
+      "__stream": "SSE of OpenAI-style chat.completion.chunk objects terminated by [DONE]; JSON {error} on failure"
+    },
+    "writes_table": "ai_usage_logs (via _shared/usage-tracking.ts)",
+    "output_kind": "text",
+    "notes": "2000+ lines. Dual auth mode (user JWT or service-role with body userId) is the single biggest trust-boundary quirk on the surface. Multi-provider fallback chain, Claude thinking/search models, Perplexity citation linkification, image fetching for Claude. CALLER FLOW: Legacy synchronous path: PrometheusChat.tsx:335 raw fetch, useChatMessages.ts:291 single invoke. Superseded by the init-v2/status flow for the main chat UI."
+  },
+  {
+    "name": "chat-completion-init",
+    "description": "Legacy v1 entry point that creates a queued chat_jobs row and fires the v1 worker.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "messages",
+        "model",
+        "conversationId"
+      ],
+      "properties": {
+        "messages": {
+          "type": "array",
+          "maxItems": 200
+        },
+        "model": {
+          "type": "string"
+        },
+        "conversationId": {
+          "type": "string"
+        },
+        "memories": {
+          "type": "array"
+        },
+        "metadata": {
+          "type": "object"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "job+poll (poll: chat-completion-status)",
+    "output_shape": {
+      "success": "boolean",
+      "jobId": "chat_jobs row id",
+      "status": "'queued'",
+      "message": "polling instructions"
+    },
+    "writes_table": "chat_jobs",
+    "output_kind": "record",
+    "notes": "appears unused — the frontend only calls chat-completion-init-v2. Deletion candidate along with chat-completion-worker. CALLER FLOW: No client call sites; superseded predecessor of chat-completion-init-v2."
+  },
+  {
+    "name": "chat-completion-init-v2",
+    "description": "Current chat entry point: trims and summarizes long history, persists the user message, creates a chat_jobs row, and kicks off worker v2.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "messages",
+        "model",
+        "conversationId"
+      ],
+      "properties": {
+        "messages": {
+          "type": "array",
+          "maxItems": 200
+        },
+        "model": {
+          "type": "string"
+        },
+        "conversationId": {
+          "type": "string"
+        },
+        "memories": {
+          "type": "array"
+        },
+        "isFirstMessage": {
+          "type": "boolean",
+          "default": false
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "userMessageContent": {
+          "type": "string"
+        },
+        "userMessageImages": {
+          "type": "array"
+        },
+        "userMessageAttachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "useChatStream.ts:851 (and :561 for an image-description sub-flow) invokes chat-completion-init-v2 {messages,model,conversationId,userMessage,...} which enqueues a job and returns {jobId}; the client then polls chat-completion-status {jobId} every ~1.5s (useChatStream.ts:1217, or raw fetch to STATUS_URL) until completed/failed/timeout. jobId is the carried token. A raw-fetch fallback to the same init-v2 URL (line 888) covers SDK-level network failures.",
+    "server_execution": "job+poll (poll: chat-completion-status)",
+    "output_shape": {
+      "success": "boolean",
+      "jobId": "chat_jobs row id",
+      "userMessageId": "saved user message id or null",
+      "status": "'queued'",
+      "message": "polling instructions"
+    },
+    "writes_table": "messages; chat_jobs",
+    "output_kind": "record",
+    "notes": "History over 40 messages is summarized into a synthetic system message before the job is stored. Fires worker v2 with the service-role key, fire-and-forget. This is the best existing job envelope on the surface: {jobId, status}. CALLER FLOW: The worker (chat-completion-worker-v2) is never called by the client."
+  },
+  {
+    "name": "chat-completion-status",
+    "description": "Polls a chat job and returns status, progress, and partial or full response, auto-recovering stuck jobs.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "jobId"
+      ],
+      "properties": {
+        "jobId": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "jobId": "job id",
+      "status": "queued | processing | completed | failed | timeout | cancelled",
+      "partial_response": "text so far",
+      "progress_percent": "0-100 estimate",
+      "elapsed_seconds": "number",
+      "model": "model name",
+      "created_at": "timestamp",
+      "full_response": "present when completed",
+      "error_message": "present when failed or timeout",
+      "started_at": "optional",
+      "completed_at": "optional"
+    },
+    "writes_table": "chat_jobs (only when auto-recovering)",
+    "output_kind": "record",
+    "notes": "RLS-scoped read via anon client with the caller's JWT. Auto-fails jobs queued over 5 min and jobs processing over 3 min (12 min for thinking models). Richest status envelope on the surface — the model for a standard job contract. CALLER FLOW: Second half of the chat-completion-init-v2 polling flow; not a capability on its own."
+  },
+  {
+    "name": "chat-completion-title",
+    "description": "Generates a 3-5 word conversation title from the first user/assistant exchange.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "userMessage": {
+          "type": "string"
+        },
+        "assistantMessage": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "title": "generated title, or 'New Conversation' fallback"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Never errors — always 200 with a title. Called internally by the workers with the service-role key. CALLER FLOW: useToolConversations.ts:92 invokes with {userMessage,assistantMessage}, gets {title}; the client then writes the title to tool_conversations itself via a plain DB update (no second function call)."
+  },
+  {
+    "name": "chat-completion-worker",
+    "description": "Legacy v1 background worker that streams a chat job's response into chat_jobs.",
+    "auth": "service",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "description": "optional; dequeues the oldest queued job when omitted"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "job+poll (poll: chat-completion-status)",
+    "output_shape": {
+      "status": "'processing'",
+      "jobId": "job id"
+    },
+    "writes_table": "chat_jobs",
+    "output_kind": "action",
+    "notes": "appears unused — superseded by worker v2. Does not save the assistant message or generate a title. CALLER FLOW: No src/ references; processes jobs from chat-completion-init via queue/DB trigger."
+  },
+  {
+    "name": "chat-completion-worker-v2",
+    "description": "Current background worker: streams the response, saves the assistant message, completes the job, and triggers title generation on first messages.",
+    "auth": "service",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "description": "optional; dequeues the oldest queued job when omitted"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "job+poll (poll: chat-completion-status)",
+    "output_shape": {
+      "status": "'processing'",
+      "jobId": "job id"
+    },
+    "writes_table": "chat_jobs; messages; conversations (title)",
+    "output_kind": "action",
+    "notes": "Supports cooperative cancellation by polling chat_jobs.status mid-stream. Rejects empty or thinking-only Claude responses as failures. CALLER FLOW: No src/ references; processes jobs from chat-completion-init-v2."
+  },
+  {
+    "name": "chat-memory",
+    "description": "Provides long-term chat memory: semantic recall of similar past messages plus a rolling summary, with graceful degradation.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "conversationId",
+        "queryText"
+      ],
+      "properties": {
+        "conversationId": {
+          "type": "string"
+        },
+        "queryText": {
+          "type": "string"
+        },
+        "recentMessageIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "recall": "array of {role, content, similarity, created_at}",
+      "summary": "rolling summary or null",
+      "fallback": "true when degraded",
+      "mode": "'FULL' | 'REDUCED' | 'MINIMAL'",
+      "reason": "why degraded"
+    },
+    "writes_table": "messages (embedding backfill); conversations (rolling_summary)",
+    "output_kind": "record",
+    "notes": "Verifies conversation ownership. Background work runs under EdgeRuntime.waitUntil so it never blocks. Always returns 200 even on internal failure — the `mode`/`fallback` fields are the only failure signal, which is a good pattern but unique to this function. CALLER FLOW: useChatStream.ts:493 - one call per turn with {conversationId,queryText,recentMessageIds} to fetch recall context used inline in the same send."
+  },
+  {
+    "name": "check-avatar-video-status",
+    "description": "Polls a HeyGen Avatar 4 job, resolves the final video URL, and auto-refunds the credit on failure, timeout, or an empty completion.",
+    "auth": "user-jwt",
+    "tier_gating": "none (ownership check only)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "requestId"
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "statusUrl": {
+          "type": "string"
+        },
+        "responseUrl": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "status": "'completed' | 'processing' | 'failed'",
+      "videoUrl": "final video URL",
+      "error": "normalized user-facing error",
+      "creditRefunded": "boolean",
+      "queuePosition": "provider queue position",
+      "message": "human status",
+      "logs": "provider log lines"
+    },
+    "writes_table": "pending_video_jobs; usage_logs (delete + refund audit insert)",
+    "output_kind": "record",
+    "notes": "60-minute hard timeout. Contains heuristics (MIN_REALISTIC_INFERENCE_TIME, COMPLETED_RESULT_GRACE_MS) to detect providers reporting COMPLETED with no real video. Terminal state is 'completed', not 'success' — inconsistent with check-image-status and check-video-status. CALLER FLOW: Polling counterpart to generate-avatar-video only."
+  },
+  {
+    "name": "check-image-status",
+    "description": "Polls an async image job started by generate-image or morph-image and returns the final image URL when complete.",
+    "auth": "user-jwt",
+    "tier_gating": "none (ownership check only)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "requestId",
+        "model"
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "enum": [
+            "grokImagine",
+            "gptImage2",
+            "gptImage2Edit",
+            "morphGptImage15"
+          ]
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "status": "'success' | 'processing' | 'failed'",
+      "imageUrl": "final image URL when success",
+      "error": "error message when failed",
+      "providerStatus": "raw FAL status",
+      "queuePosition": "FAL queue position or null"
+    },
+    "writes_table": null,
+    "output_kind": "record",
+    "notes": "Enforces ownsJob() (ai_job_owners), 403 otherwise. WEIRD: no refund on failure, unlike the two video status checkers. Terminal state is 'success' here but 'completed' in check-avatar-video-status. CALLER FLOW: Polling half of generate-image (Creator.tsx:1180) and morph-image (MorphMe.tsx:182); never a standalone user capability."
+  },
+  {
+    "name": "check-lora-status",
+    "description": "Batch-checks all of the caller's currently-training LoRA models against FAL, updates their status, and generates a thumbnail on completion.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "LoraManager.tsx:65-114 - invoked on mount and on a setInterval loop with no body; each call makes the server refresh training state, after which the client re-queries the loras table (fetchLoras) to refresh the UI.",
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "true",
+      "checked": "number of LoRAs checked",
+      "updates": "array of {id, status} for changed rows",
+      "message": "'No training LoRAs found' when nothing to do"
+    },
+    "writes_table": "trained_loras; storage bucket user-images (thumbnail)",
+    "output_kind": "record",
+    "notes": "WEIRD: takes no job id — it sweeps every 'training' row for the user, so it does not fit the one-job-one-poll pattern. 2-hour training timeout auto-fails. Uses getClaims rather than getUser. CALLER FLOW: Background refresh loop rather than an explicit user action, but client-driven and multi-step."
+  },
+  {
+    "name": "check-model-availability",
+    "description": "Health probe telling the UI whether a given AI model's upstream provider is currently reachable.",
+    "auth": "public",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "model"
+      ],
+      "properties": {
+        "model": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "available": "boolean — fails open to true on errors or unknown models",
+      "provider": "human-readable provider name"
+    },
+    "writes_table": null,
+    "output_kind": "record",
+    "notes": "Unauthenticated by design and fails open so it never blocks generation. An agent should treat available:true as weak evidence. CALLER FLOW: Creator.tsx:650 - advisory availability check that gates the UI (fail-open); not chained into generation."
+  },
+  {
+    "name": "check-subscription",
+    "description": "Syncs the caller's live Stripe subscription state into Revven's tables and returns the current tier and status.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "description": "No body; caller identified by the bearer token"
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "subscribed": "boolean",
+      "tier": "resolved tier or null",
+      "source": "'stripe' | 'manual' | null",
+      "interval": "'monthly' | 'yearly' | null",
+      "current_period_end": "ISO date or null",
+      "cancel_at_period_end": "boolean"
+    },
+    "writes_table": "user_subscriptions",
+    "output_kind": "record",
+    "notes": "appears unused from src/ — role sync in practice runs off the webhook. Also calls the sync_subscription_to_role RPC, so it grants and revokes roles as a side effect. Useful read-only agent tool for answering 'what tier am I on', if declared read-carefully. CALLER FLOW: No client call site; no subscription/Stripe references in src/ at all. Billing surface is unwired today."
+  },
+  {
+    "name": "check-suno-status",
+    "description": "Polls a music generation task and, once ready, persists the audio and cover art permanently to storage and music_tracks.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "taskId"
+      ],
+      "properties": {
+        "taskId": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "code": "KIE.ai response code",
+      "data": "status payload; sunoData tracks rewritten to permanent storage URLs once complete"
+    },
+    "writes_table": "music_tracks",
+    "output_kind": "media",
+    "notes": "Notable as the one media pipeline that already persists server-side on the poll rather than relying on the client — the pattern the image and video pipelines lack, and the reason music has no agent-mirroring gap. Rejects sub-10KB audio as a likely expired provider URL; dedupes on original_track_id + user_id. CALLER FLOW: Polling half of the two Suno flows; never called standalone."
+  },
+  {
+    "name": "check-video-status",
+    "description": "Polls an async video job across all providers, updates pending_video_jobs, and auto-refunds the video credit on failure or timeout.",
+    "auth": "user-jwt",
+    "tier_gating": "none (ownership check only)",
+    "input_schema": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "taskId": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "imageCount": {
+          "type": "number"
+        },
+        "quality": {
+          "type": "string"
+        },
+        "resolution": {
+          "type": "string"
+        },
+        "duration": {
+          "type": "string"
+        },
+        "responseUrl": {
+          "type": "string"
+        },
+        "statusUrl": {
+          "type": "string"
+        },
+        "isVeo": {
+          "type": "boolean"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "status": "'success' | 'processing' | 'failed'",
+      "videoUrl": "final video URL",
+      "error": "error message",
+      "creditRefunded": "true when a refund was issued",
+      "providerStatus": "raw provider status",
+      "queuePosition": "provider queue position"
+    },
+    "writes_table": "pending_video_jobs; usage_logs (refund rows)",
+    "output_kind": "record",
+    "notes": "1539 lines, one branch per provider. Per-model timeouts 35-90 min with auto-refund. WEIRD: caller must echo back model/mode/quality/etc. from the submit call for polling to work — the job id alone is not sufficient. CALLER FLOW: Polling counterpart to generate-video only."
+  },
+  {
+    "name": "compare-email",
+    "description": "Benchmarks a user's analyzed email against competitor averages and stores a gap analysis.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "myEmailId"
+      ],
+      "properties": {
+        "myEmailId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "comparison": "{benchmark, scores, gaps}"
+    },
+    "writes_table": "email_comparisons",
+    "output_kind": "record",
+    "notes": "appears unused — no UI or function caller. WEIRD: the 'benchmark' is hardcoded constants (75/80/78/82/79); it fetches competitor emails and then ignores them. Effectively a stub. Requires user_comparison_settings.comparison_enabled or it throws. CALLER FLOW: No client invoke found anywhere in src/."
+  },
+  {
+    "name": "convert-image-jpeg",
+    "description": "Downscales/converts a stored PNG to a cached JPEG in storage to reduce CPU cost when embedding images in exports.",
+    "auth": "public",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer",
+          "default": 900
+        },
+        "quality": {
+          "type": "integer",
+          "default": 78
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "jpegUrl": "public URL of the cached JPEG",
+      "cached": "true when already present"
+    },
+    "writes_table": "storage bucket ebook-images",
+    "output_kind": "media",
+    "notes": "WEIRD (auth gap): no auth check at all while holding the service-role key — anyone can trigger a fetch-and-convert, a cost/SSRF surface. It IS used, but only indirectly via _shared/jpeg-cache.ts from the ebook exporters, so a naive caller grep shows nothing. Should be service-only. CALLER FLOW: No client call site; invoked server-to-server from _shared/jpeg-cache.ts:26 by other edge functions."
+  },
+  {
+    "name": "create-checkout",
+    "description": "Creates a Stripe Checkout subscription session for a plan tier and interval and returns the checkout URL.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "tier"
+      ],
+      "properties": {
+        "tier": {
+          "type": "string"
+        },
+        "interval": {
+          "type": "string",
+          "enum": [
+            "monthly",
+            "yearly"
+          ]
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "url": "Stripe Checkout session URL"
+    },
+    "writes_table": null,
+    "output_kind": "action",
+    "notes": "appears unused from src/ under this name. Reads price ids from subscription_plans, reuses an existing stripe_customer_id. Money-moving — recommend excluding from any agent allowlist. CALLER FLOW: No client call site; Stripe checkout is not exposed in the current frontend."
+  },
+  {
+    "name": "create-lovable-app",
+    "description": "Generates React/TypeScript/Tailwind app code from a text spec and returns the code as text.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "prompt"
+      ],
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10000
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "App Designer chain: (1) an image generation step produces generatedImage, (2) generate-app-prompt (AppDesigner.tsx:119) turns it into designPrompt, (3) create-lovable-app (line 147) is called with that prompt, raced against a 120s client timeout. Each step's output is hand-carried into the next call body.",
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "message": "status message",
+      "code": "generated code string"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "WEIRD: the name implies it creates or deploys an app; it only returns code text. 90s AbortController, returns 504 on timeout. Rename candidate before declaring it to an agent."
+  },
+  {
+    "name": "create-memory-summary",
+    "description": "Generates and stores a fact-dense memory summary with embedding for a specific chat message and its surrounding context.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "messageId",
+        "conversationId"
+      ],
+      "properties": {
+        "messageId": {
+          "type": "string"
+        },
+        "conversationId": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "summary": "generated summary text",
+      "memoryId": "chat_memory row id"
+    },
+    "writes_table": "chat_memory",
+    "output_kind": "record",
+    "notes": "Enforces conversation ownership. Contains a duplicated harmless OPENAI_API_KEY declaration. Returns an id but no source_table. CALLER FLOW: ChatMessage.tsx:485 - one invoke for the manual 'summarize conversation' action."
+  },
+  {
+    "name": "create-user-with-invite",
+    "description": "Admin-only creation of a new account with a temporary password plus a password-setup invite link.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (admin)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "email"
+      ],
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "userId": "new user id",
+      "email": "normalized email",
+      "passwordSetupLink": "recovery link for the admin to share",
+      "message": "confirmation"
+    },
+    "writes_table": "user_roles (when role supplied)",
+    "output_kind": "record",
+    "notes": "appears unused — no src/ callers. Creates the auth user with email_confirm true. Should never be agent-callable. CALLER FLOW: No client call site; Admin.tsx uses RPCs instead. Dormant or reserved for an external admin workflow."
+  },
+  {
+    "name": "customer-portal",
+    "description": "Creates a Stripe Billing Portal session for the caller's existing customer record.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "description": "No body"
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "url": "Stripe Billing Portal URL"
+    },
+    "writes_table": null,
+    "output_kind": "action",
+    "notes": "appears unused from src/. Returns 404 when the user has no Stripe customer id. CALLER FLOW: No client call site; billing portal not wired into src/."
+  },
+  {
+    "name": "edit-image",
+    "description": "Edits an existing image (background remove/replace, style edit, inpainting) across many providers and returns the edited image URL.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (role in admin | elite_member | beast)",
+    "input_schema": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "description": "required except for background removal"
+        },
+        "imageUrl": {
+          "type": "string"
+        },
+        "imageUrls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "model": {
+          "type": "string",
+          "enum": [
+            "reve",
+            "seedream",
+            "kontext",
+            "kontextMax",
+            "nanoBanana",
+            "backgroundRemove",
+            "backgroundReplace",
+            "flux2Flex",
+            "wanEdit",
+            "wanProEdit",
+            "gptImage2"
+          ],
+          "default": "reve"
+        },
+        "outputFormat": {
+          "type": "string",
+          "enum": [
+            "png",
+            "jpeg",
+            "webp"
+          ],
+          "default": "png"
+        },
+        "imageSize": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            }
+          }
+        },
+        "numImages": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "enableSafetyChecker": {
+          "type": "boolean"
+        },
+        "guidanceScale": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "safetyTolerance": {
+          "type": "string",
+          "enum": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "enhancePrompt": {
+          "type": "boolean"
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": [
+            "21:9",
+            "16:9",
+            "4:3",
+            "3:2",
+            "1:1",
+            "2:3",
+            "3:4",
+            "9:16",
+            "9:21"
+          ]
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "Creator.tsx:1123/1815 and BrandKit.tsx call edit-image with prompt+source images; returned imageUrl is uploaded to storage 'user-images' if base64, then client-inserted into user_images via saveOutputToLibrary.",
+    "server_execution": "sync",
+    "output_shape": {
+      "imageUrl": "edited image URL",
+      "images": "array of provider image objects",
+      "seed": "provider seed (Seedream only)",
+      "error": "error message",
+      "contentPolicyViolation": "true when the model refused on policy grounds"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "Polls the FAL queue inline for up to 115s. No persistence — returns provider URLs directly, which are ephemeral for some providers. Required-ness of `prompt` varies by model, which no schema can express cleanly. CALLER FLOW: BrandKit.tsx call site not fully traced; same pattern assumed."
+  },
+  {
+    "name": "export-coloring-book",
+    "description": "Builds a PDF from a coloring-book project's pages via hand-rolled PDF byte construction.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "project",
+        "format"
+      ],
+      "properties": {
+        "project": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "pages": {
+              "type": "array"
+            }
+          }
+        },
+        "format": {
+          "type": "string",
+          "description": "'kindle' is rejected"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "__binary": "PDF bytes on success, JSON error otherwise"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "appears unused — export-coloring-book-pdf-v2 is the version wired to the UI. Constructs PDF bytes manually with custom escaping and JPEG dimension parsing; superseded, deletion candidate. CALLER FLOW: No client caller; coloring-book ExportOptions.tsx only calls export-coloring-book-pdf-v2. Legacy relative to current client code."
+  },
+  {
+    "name": "export-coloring-book-pdf-v2",
+    "description": "Generates a PDF export of a coloring-book project using pdf-lib, deduplicating pages and fetching page images safely.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "project",
+        "format"
+      ],
+      "properties": {
+        "project": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "pages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "pageNumber": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "format": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "coloring-book/ExportOptions.tsx: (1) handleSave() persists the project if unsaved, (2) client compresses/resizes every page + cover image in-browser (resizeAndCompressImage), (3) raw-fetch POST of the optimized project JSON + format (lines 209-219), (4) response blob downloaded client-side.",
+    "server_execution": "sync",
+    "output_shape": {
+      "__binary": "PDF body"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "SSRF-guarded fetches via isSafeFetchUrl with a 15s timeout. Takes the whole project object inline rather than a projectId — unlike the ebook exporters, which take an id."
+  },
+  {
+    "name": "export-ebook",
+    "description": "Exports a saved ebook project as a plain-text .txt download.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "bookId"
+      ],
+      "properties": {
+        "bookId": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "text",
+            "txt"
+          ],
+          "default": "text"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "ExportOptions.tsx:98-148 - ensureSavedBook() inserts into ebook_projects if the project has no id, then raw-fetch POST {bookId, format:'text'}; response blob downloaded client-side. bookId carries between steps.",
+    "server_execution": "sync",
+    "output_shape": {
+      "__binary": "text/plain body with Content-Disposition attachment — no JSON envelope"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "Reads ebook_projects through an anon-key client scoped to the caller's JWT, so RLS enforces ownership. Errors on any format other than text/txt."
+  },
+  {
+    "name": "export-ebook-docx",
+    "description": "Generates a downloadable DOCX of an ebook project including cover, TOC, and chapters.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "bookId"
+      ],
+      "properties": {
+        "bookId": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "Same as export-ebook: ensureSavedBook() -> fetch POST {bookId, format:'docx'} -> blob downloaded client-side.",
+    "server_execution": "sync",
+    "output_shape": {
+      "__binary": "DOCX body with Content-Disposition attachment — no JSON envelope"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "RLS-scoped read. Fetches the cover image with a 10s timeout. Returns bytes, so an agent gets nothing to store or link unless the caller uploads the result itself."
+  },
+  {
+    "name": "export-ebook-epub",
+    "description": "Generates a downloadable EPUB of an ebook project.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "bookId"
+      ],
+      "properties": {
+        "bookId": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "Same as export-ebook: ensureSavedBook() -> fetch POST {bookId, format:'epub'} -> blob downloaded client-side.",
+    "server_execution": "sync",
+    "output_shape": {
+      "__binary": "EPUB body with Content-Disposition attachment — no JSON envelope"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "Same shape and caveats as export-ebook-docx."
+  },
+  {
+    "name": "export-ebook-pdf",
+    "description": "Generates a downloadable PDF of an ebook project with formatted cover, TOC, and chapters.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "bookId"
+      ],
+      "properties": {
+        "bookId": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "Same as export-ebook: ensureSavedBook() (DB insert if needed) -> fetch POST {bookId, format:'pdf'} (ExportOptions.tsx:105-123) -> blob downloaded client-side.",
+    "server_execution": "sync",
+    "output_shape": {
+      "__binary": "PDF body with Content-Disposition attachment — no JSON envelope"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "pdf-lib + fontkit with font subsetting for CPU budget; the code notes WORKER_LIMIT risk on large books. Uses the jpeg-cache helper (convert-image-jpeg) to avoid re-encoding large PNGs — this is the path behind the Sheila Hall-Gabriel image fix."
+  },
+  {
+    "name": "export-kb-content",
+    "description": "Exports a knowledge base's completed documents and chunks as a downloadable JSON, Markdown, or text file.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "kbId"
+      ],
+      "properties": {
+        "kbId": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "json",
+            "markdown",
+            "text"
+          ],
+          "default": "json"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "__binary": "raw file body with Content-Disposition attachment (JSON export object, Markdown, or plain text)"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "Ownership enforced. Only includes documents with status completed. Returns a file body, not a JSON envelope, even in json format. CALLER FLOW: KBDetailModal.tsx:75 - raw fetch (not invoke, to get a Blob) returning the export directly."
+  },
+  {
+    "name": "fetch-news-articles",
+    "description": "Searches NewsAPI for recent articles matching a query and date, filters for relevance, and returns the top 10.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "query",
+        "fromDate"
+      ],
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "fromDate": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "articles": "array of {title, description, url, source, publishedAt, image}"
+    },
+    "writes_table": null,
+    "output_kind": "record",
+    "notes": "Requires NEWS_API_KEY. No AI call, no persistence. Feeds generate-newsletter, generate-youtube-script, and generate-content-calendar. CALLER FLOW: Three call sites (content-calendar/NewsFetcher.tsx:57, news-jacking/NewsSelector.tsx:46, newsletter/NewsFetcher.tsx:76); the article list is displayed/selected client-side and downstream generators are separate user-initiated capabilities."
+  },
+  {
+    "name": "fix-clone-thumbnail",
+    "description": "Backfills a missing thumbnail for a user's trained LoRA clone from its first training image.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "loraId"
+      ],
+      "properties": {
+        "loraId": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "LoraManager.tsx:89 - when a LoRA thumbnail is missing the client calls fix-clone-thumbnail {loraId} and on success updates local state; runs as an automatic follow-up inside the check-lora-status / fetchLoras reconciliation loop.",
+    "server_execution": "sync",
+    "output_shape": {
+      "thumbnailUrl": "public URL of the existing or newly assigned thumbnail"
+    },
+    "writes_table": "trained_loras",
+    "output_kind": "media",
+    "notes": "getClaims auth plus an ownership check. No-ops when a thumbnail already exists. CALLER FLOW: Borderline: the single invocation is self-contained (thumbnail_url is written server-side); it is only multi-call because of the surrounding loop. Flagging as uncertain - call is yours."
+  },
+  {
+    "name": "fsaos-gateway",
+    "description": "Security gateway letting the FSAOS agent invoke an allowlisted Revven function on behalf of a specific user using a signed, replay-protected assertion.",
+    "auth": "public (ES256 assertion verified against the FSAOS issuer JWKS)",
+    "tier_gating": "specific-feature-flag (allowlist: transform-prompt, add-to-library)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "fn"
+      ],
+      "properties": {
+        "fn": {
+          "type": "string",
+          "enum": [
+            "transform-prompt",
+            "add-to-library"
+          ]
+        },
+        "args": {
+          "type": "object"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "__proxied": "status, body, and content-type of the invoked downstream function, passed through"
+    },
+    "writes_table": "fsaos_assertion_jti",
+    "output_kind": "action",
+    "notes": "Audience revven-prod, max assertion age 120s, jti replay protection via a unique insert. Mints a real user session to impersonate the user server-side. This is the chokepoint every declared tool will pass through — growing the allowlist is the main lever for the declaration programme. CALLER FLOW: Not called via invoke/fetch in src/. src/lib/fsaos.ts talks to external hosts via the @ai4b-team/fsaos-gateway-sdk; this edge function is invoked by that external gateway/dispatch infrastructure."
+  },
+  {
+    "name": "fsaos-invoke-test",
+    "description": "Diagnostic that calls the FSAOS internal invoke API server-side using the shared secret, for testing the gateway integration.",
+    "auth": "service",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "sub"
+      ],
+      "properties": {
+        "sub": {
+          "type": "string"
+        },
+        "fn": {
+          "type": "string",
+          "default": "transform-prompt"
+        },
+        "args": {
+          "type": "object"
+        },
+        "audience": {
+          "type": "string",
+          "default": "revven-prod"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "request": "payload sent upstream",
+      "upstream_status": "HTTP status from FSAOS",
+      "upstream_body": "truncated response body"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "appears unused — marked in code comments as temporary and delete-after-test. WEIRD: no caller-side auth check while holding FSAOS_INTERNAL_SECRET. Recommend deleting it (the sibling tmp-lib-probe was already torn down). CALLER FLOW: No src/ references; manual dev harness for exercising fsaos-gateway actions."
+  },
+  {
+    "name": "gamma-generate",
+    "description": "Starts a Gamma.app presentation or document generation job from input text, enforcing a monthly quota, and returns a generation id to poll.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (monthly quota via the check_gamma_quota RPC)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "inputText"
+      ],
+      "properties": {
+        "inputText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 750000
+        },
+        "textMode": {
+          "type": "string",
+          "default": "generate"
+        },
+        "format": {
+          "type": "string",
+          "default": "presentation"
+        },
+        "numCards": {
+          "type": "number",
+          "default": 10,
+          "maximum": 30
+        },
+        "themeName": {
+          "type": "string"
+        },
+        "additionalInstructions": {
+          "type": "string"
+        },
+        "exportAs": {
+          "type": "string"
+        },
+        "textOptions": {
+          "type": "object"
+        },
+        "imageOptions": {
+          "type": "object"
+        },
+        "cardOptions": {
+          "type": "object"
+        },
+        "sharingOptions": {
+          "type": "object"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "useGammaGeneration.generate() (useGammaGeneration.tsx:44) calls gamma-generate, which inserts a gamma_generations row and returns {generationId, status:'processing'}; client polls gamma-status every ~10s (40-60 attempts, GammaGenerator.tsx:134) with that generationId until 'completed', then reads exportUrl/pptxUrl.",
+    "server_execution": "job+poll (poll: gamma-status)",
+    "output_shape": {
+      "success": "boolean",
+      "data": "{generationId, status}",
+      "quota": "remaining quota after this generation"
+    },
+    "writes_table": "gamma_generations",
+    "output_kind": "record",
+    "notes": "The only function with a first-class quota response field — a good pattern others should copy. Job id is nested at data.generationId, a fourth variant of the job-id key alongside jobId, requestId, and taskId."
+  },
+  {
+    "name": "gamma-status",
+    "description": "Polls a Gamma generation; on completion downloads the export, stores it, and returns a signed download URL.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "generationId"
+      ],
+      "properties": {
+        "generationId": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "data": "Gamma status payload plus pptxUrl / exportUrl signed link when completed"
+    },
+    "writes_table": "gamma_generations",
+    "output_kind": "media",
+    "notes": "Ownership enforced (403 otherwise). 30-minute auto-timeout. Download is a 24h signed URL from the private user-library bucket — note that signed URLs expire, so anything mirrored to FSAOS from here will rot. CALLER FLOW: Poll target for gamma-generate, either from the automatic loop or the manual 'Check Status' button in PendingPresentations.tsx:63."
+  },
+  {
+    "name": "generate-app-prompt",
+    "description": "Analyzes an uploaded hero-section design image and produces a build prompt for recreating it as a landing page.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "image"
+      ],
+      "properties": {
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "description": "image URL or data URI"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "Step 2 of the App Designer chain (AppDesigner.tsx:119): consumes the generated hero image, returns data.prompt, which the component stores and later sends to create-lovable-app.",
+    "server_execution": "sync",
+    "output_shape": {
+      "prompt": "generated build-prompt text"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Zod-validated vision call. Output key is `prompt`; the near-identical transform-prompt uses `enhanced_prompt`."
+  },
+  {
+    "name": "generate-avatar-video",
+    "description": "Generates a talking-avatar video from a portrait plus a script+voice or an audio track (HeyGen Avatar 4 via FAL), returning an async job id.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (unlimited for admin | beast; others capped by user_video_plans.monthly_limit)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "imageUrl"
+      ],
+      "properties": {
+        "imageUrl": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "text-to-speech script; either prompt or audioUrl is required"
+        },
+        "voice": {
+          "type": "string"
+        },
+        "voiceId": {
+          "type": "string"
+        },
+        "audioUrl": {
+          "type": "string"
+        },
+        "talkingStyle": {
+          "type": "string"
+        },
+        "expression": {
+          "type": "string"
+        },
+        "resolution": {
+          "type": "string"
+        },
+        "aspectRatio": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "boolean"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "AvatarVideoGenerator.tsx:303 (and creator/AvatarVideoTab.tsx) calls generate-avatar-video with script/voice/avatar; response {requestId, falResponseUrl, falStatusUrl}; client polls check-avatar-video-status (lines 161/199) with those identifiers until status 'completed', then handleVideoCompleted(videoUrl) finalizes/saves.",
+    "server_execution": "job+poll (poll: check-avatar-video-status)",
+    "output_shape": {
+      "status": "'processing'",
+      "requestId": "FAL job id",
+      "responseUrl": "FAL response URL",
+      "statusUrl": "FAL status URL",
+      "userId": "echoed user id",
+      "model": "'heygen-avatar4'",
+      "message": "status message"
+    },
+    "writes_table": "usage_logs (video_generation, model heygen-avatar4)",
+    "output_kind": "action",
+    "notes": "prompt-or-audioUrl requirement is enforced manually, not by schema. Inlines media as base64 when not FAL-hosted (8MB image / 25MB audio caps). Credit deducted at submit, refunded by the status checker."
+  },
+  {
+    "name": "generate-book-cover",
+    "description": "Generates an ebook cover image from title/author/genre/style, optionally featuring a LoRA-trained character.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "genre": {
+          "type": "string"
+        },
+        "style": {
+          "type": "string"
+        },
+        "additionalDetails": {
+          "type": "string"
+        },
+        "loraUrl": {
+          "type": "string"
+        },
+        "loraTriggerPhrase": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "imageUrl": "stored cover image URL",
+      "message": "success message",
+      "error": "content policy or generic error"
+    },
+    "writes_table": "storage bucket ebook-images",
+    "output_kind": "media",
+    "notes": "Retries up to 3x on 5xx. Uses model google/gemini-3.1-flash-image-preview where most siblings use gemini-2.5-flash-image-preview — worth confirming the pin is intentional. CALLER FLOW: BookCoverGenerator.tsx:32 plus ebook TitleSelector/CoverGenerator/BookPreview and coloring-book CoverGenerator; result used directly, no chained persistence at the sampled sites."
+  },
+  {
+    "name": "generate-chapter",
+    "description": "Streams a full 2,500-3,500 word ebook chapter given book and chapter metadata plus prior-chapter context.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "bookTitle",
+        "chapterTitle",
+        "chapterDescription"
+      ],
+      "properties": {
+        "bookTitle": {
+          "type": "string"
+        },
+        "bookTopic": {
+          "type": "string"
+        },
+        "targetAudience": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string"
+        },
+        "chapterNumber": {
+          "type": "integer"
+        },
+        "chapterTitle": {
+          "type": "string"
+        },
+        "chapterDescription": {
+          "type": "string"
+        },
+        "keyPoints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "previousChaptersSummary": {
+          "type": "string"
+        },
+        "ctaEnabled": {
+          "type": "boolean"
+        },
+        "ctaText": {
+          "type": "string"
+        },
+        "ctaUrl": {
+          "type": "string"
+        },
+        "totalChapters": {
+          "type": "integer"
+        },
+        "language": {
+          "type": "string",
+          "default": "English"
+        },
+        "knowledgeBaseContent": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync (streaming)",
+    "output_shape": {
+      "__stream": "text/event-stream of raw SSE token chunks — not JSON, no envelope, no identifiers"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "WEIRD for tool declaration: streams the provider body directly, so there is no JSON response to card and no way to attach identifiers. An agent caller needs a non-streaming mode. CALLER FLOW: ChapterGenerator.tsx:93 uses raw fetch to stream the response body chunk-by-chunk; one self-contained (streamed) call per chapter."
+  },
+  {
+    "name": "generate-coloring-page",
+    "description": "Generates a themed black-and-white coloring-book page (preset or custom theme) via FAL Nano Banana 2 and stores it.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "theme",
+        "pageNumber"
+      ],
+      "properties": {
+        "theme": {
+          "type": "string"
+        },
+        "pageNumber": {
+          "type": "number"
+        },
+        "totalPages": {
+          "type": "number"
+        },
+        "bookSize": {
+          "type": "string",
+          "enum": [
+            "8.5x11",
+            "11x8.5",
+            "6x9"
+          ]
+        },
+        "loraUrl": {
+          "type": "string",
+          "description": "accepted but silently ignored"
+        },
+        "loraTriggerPhrase": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "imageUrl": "stored coloring page URL",
+      "prompt": "final prompt used",
+      "message": "success message"
+    },
+    "writes_table": "storage bucket coloring-pages",
+    "output_kind": "media",
+    "notes": "WEIRD: accepts loraUrl and then silently ignores it (logged as a warning) because the model does not support LoRA — an agent would believe the LoRA applied. Same non-standard 'anonymous' auth pattern as image-to-coloring-page. CALLER FLOW: AutomaticGenerator.tsx:93 / PageByPageGenerator.tsx:93 - {imageUrl,prompt} used directly in page state."
+  },
+  {
+    "name": "generate-content",
+    "description": "Generates freeform creative or marketing content from an arbitrary prompt using GPT-5.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "prompt"
+      ],
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "content": "generated text"
+    },
+    "writes_table": "ai_usage_logs",
+    "output_kind": "text",
+    "notes": "appears unused — no callers in src/ (distinct from generate-content-calendar, which is used). Verifies JWT manually rather than via _shared/auth.ts. CALLER FLOW: No client caller in src/ (the calendar UI calls the distinct generate-content-calendar). Appears unused/legacy."
+  },
+  {
+    "name": "generate-content-calendar",
+    "description": "Generates a week (or other range) of content-calendar posts from project info, news articles, brand voice, and knowledge-base context.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "project"
+      ],
+      "properties": {
+        "project": {
+          "type": "object"
+        },
+        "newsArticles": {
+          "type": "array"
+        },
+        "brandVoice": {
+          "type": "object"
+        },
+        "knowledgeBaseContent": {
+          "type": "string"
+        },
+        "generationMode": {
+          "type": "string",
+          "default": "week"
+        },
+        "contentAngle": {
+          "type": "string"
+        },
+        "previousCalendarSummary": {
+          "type": "string"
+        },
+        "customInstructions": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "calendar": "generated calendar payload of posts"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Requires ANTHROPIC_API_KEY (claude-sonnet-4-5). Handles 429/402 explicitly — note its 'Insufficient credits' means Anthropic billing, not Revven credits, which an agent could easily misreport to a user. Has reqId tracing and a 504 branch; no DB write. CALLER FLOW: ContentCalendar.tsx:643 - one invoke per Generate click; prior-calendar lookups are direct table queries, not extra function calls."
+  },
+  {
+    "name": "generate-ebook-title",
+    "description": "Generates five candidate ebook titles with rationale for a topic, audience, and tone.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "topic",
+        "targetAudience",
+        "tone"
+      ],
+      "properties": {
+        "topic": {
+          "type": "string"
+        },
+        "targetAudience": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string",
+          "default": "English"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "titles": "array of {title, rationale}"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Forced tool_choice for structured output. Handles 429/402 explicitly. CALLER FLOW: TitleSelector.tsx:36 - returns finished title suggestions."
+  },
+  {
+    "name": "generate-email",
+    "description": "Generates or refines a single marketing email's subject and body, optionally using a knowledge base and brand voice.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "project"
+      ],
+      "properties": {
+        "project": {
+          "type": "object"
+        },
+        "existingEmail": {
+          "type": "object"
+        },
+        "refinement": {
+          "type": "string"
+        },
+        "emailIndex": {
+          "type": "number"
+        },
+        "brandVoice": {
+          "type": "object"
+        },
+        "kbId": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "email": "generated email object — ONLY on the refine path",
+      "__raw": "on the fresh-generate path the emailData object is returned at the top level with no wrapper"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "WEIRD: two different response envelopes from one endpoint depending on whether `refinement` was supplied — a declaration-blocking inconsistency. Manual auth via admin.auth.getUser rather than the shared helper. No persistence, no usage logging. CALLER FLOW: EmailGenerator.tsx:444 (generate) and :500 (refine) are two independent user actions on the same function, not a required sequence."
+  },
+  {
+    "name": "generate-embedding",
+    "description": "Generates a single text embedding vector via the shared provider chain.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "truncated to ~24000 chars"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "embedding": "array of floats (1536-dim)"
+    },
+    "writes_table": null,
+    "output_kind": "record",
+    "notes": "Thin wrapper on _shared/embeddings.ts (Lovable Gateway, OpenAI fallback). Returns 503 'Embedding providers unavailable' when both fail. Contains a redundant second auth block after verifyUser. CALLER FLOW: useChatContext.ts:19 - one call, used inline in the same request cycle."
+  },
+  {
+    "name": "generate-funnel-blueprint",
+    "description": "Aggregates analyzed competitor funnels, emails, and voice profiles and runs five sequential AI passes to produce a full funnel blueprint saved as project sections.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "business_context",
+        "competitor_ids"
+      ],
+      "properties": {
+        "project_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "business_context": {
+          "type": "object"
+        },
+        "competitor_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "project_id": "uuid",
+      "sections_generated": "number",
+      "executive_summary": "markdown"
+    },
+    "writes_table": "funnel_blueprint_sections; funnel_blueprint_projects",
+    "output_kind": "record",
+    "notes": "Verifies project and competitor ownership. WEIRD: five sequential gemini-2.5-pro calls with 1s delays inside one sync request — the highest timeout risk on the surface and the strongest candidate for the standard job envelope. No usage logging. CALLER FLOW: FunnelBlueprintCreator.tsx:123 - one invoke; project fetch is a plain select."
+  },
+  {
+    "name": "generate-hero-image",
+    "description": "Generates a 16:9 landing-page hero image from exactly three reference images plus business context.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "referenceImages",
+        "businessNiche",
+        "businessName"
+      ],
+      "properties": {
+        "referenceImages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "businessNiche": {
+          "type": "string"
+        },
+        "businessName": {
+          "type": "string"
+        },
+        "additionalContext": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "image": "generated hero image (URL or data URI)",
+      "error": "error message",
+      "contentPolicyViolation": "true when declined on policy grounds"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "Requires exactly 3 reference images, not configurable. No persistence; often returns a multi-MB data URI directly. Output key is `image` where most siblings use `imageUrl`. CALLER FLOW: AppDesigner.tsx:59/88 - returns {image} straight into state."
+  },
+  {
+    "name": "generate-hire-posting",
+    "description": "Generates a full hiring package (role title, description, tools, test project, timeline) and saves it to the caller's account.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "initialDescription",
+        "hours",
+        "experience",
+        "budget",
+        "goal"
+      ],
+      "properties": {
+        "initialDescription": {
+          "type": "string"
+        },
+        "hours": {
+          "type": "string"
+        },
+        "experience": {
+          "type": "string"
+        },
+        "budget": {
+          "type": "string"
+        },
+        "goal": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "postingId": "id of the hire_postings row",
+      "content": "structured generated posting object"
+    },
+    "writes_table": "hire_postings",
+    "output_kind": "record",
+    "notes": "Returns an id — one of the few generation functions that does. Duplicated auth: uses verifyUser and then re-derives the user by decoding the JWT for an anon-key insert. CALLER FLOW: perfect-hire/LoadingScreen.tsx:70 - single invoke with all answers gathered client-side."
+  },
+  {
+    "name": "generate-image",
+    "description": "Generates an image from a text prompt, optionally with up to 5 reference images and/or a trained LoRA, across ~9 provider/model branches (FAL, Lovable AI Gateway, xAI, OpenAI).",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (role in admin | elite_member | beast)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "prompt"
+      ],
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "imageUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "imageUrls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5
+        },
+        "model": {
+          "type": "string",
+          "enum": [
+            "nanoBanana",
+            "nanoBananaPro",
+            "nanoBanana2",
+            "fluxKontextMax",
+            "flux2Flex",
+            "gptImage15",
+            "gptImage2",
+            "wanT2I",
+            "seedreamT2I",
+            "grokImagine"
+          ],
+          "default": "nanoBanana"
+        },
+        "loraUrl": {
+          "type": "string"
+        },
+        "loraTriggerPhrase": {
+          "type": "string"
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": [
+            "1:1",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "21:9",
+            "9:21"
+          ],
+          "default": "1:1"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "Creator.tsx:1127 calls generate-image {prompt,model}; for async models (grokImagine/gptImage2) the response is {status:'processing',requestId} and the client polls check-image-status every 2.5-4s (up to 90 attempts) until {status:'success',imageUrl}; if imageUrl is a data: URL the client uploads it to storage bucket 'user-images' (persistDataUrlImage, Creator.tsx:782); client then runs saveOutputToLibrary (Creator.tsx:1869) inserting into user_images (image_url/title/prompt_used/model_used). Carried between steps: requestId, then imageUrl.",
+    "server_execution": "mixed — sync for most models; job+poll (poll: check-image-status) for grokImagine and gptImage2",
+    "output_shape": {
+      "imageUrl": "generated image URL (data-URI results are uploaded to the user-images bucket first)",
+      "status": "'processing' for async models",
+      "requestId": "provider job id, present only for async models"
+    },
+    "writes_table": "storage bucket user-images; ai_job_owners (async models only)",
+    "output_kind": "media",
+    "notes": "1942 lines, one branch per model with different provider semantics. WEIRD: the same function is sync for some models and job+poll for others, with a different response envelope per branch — an agent cannot know which it will get from the input alone. Caps base64 payload at 20MB, per-image binary at 6.5MB. No credit deduction on the sync path. Does NOT insert into user_images (client does)."
+  },
+  {
+    "name": "generate-infographic",
+    "description": "Renders a styled infographic image from pre-processed headline/points content using one of ~25 visual style templates.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "processedContent",
+        "styleId",
+        "sizeId"
+      ],
+      "properties": {
+        "processedContent": {
+          "type": "object",
+          "required": [
+            "headline",
+            "contentType",
+            "points"
+          ],
+          "properties": {
+            "headline": {
+              "type": "string"
+            },
+            "contentType": {
+              "type": "string"
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "styleId": {
+          "type": "string",
+          "description": "one of ~25 preset style keys"
+        },
+        "sizeId": {
+          "type": "string",
+          "enum": [
+            "square",
+            "portrait",
+            "landscape",
+            "instagram",
+            "printable"
+          ]
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "InfographicGenerator.tsx:102-151 - step 1 calls generate-infographic-content with the raw pasted content and receives `extracted` (processedContent); step 2 calls generate-infographic {processedContent, styleId, sizeId} for the final imageUrl. handleRegenerate (line 167) reuses the stored processedContent, so step 1 must still have run in-session.",
+    "server_execution": "sync",
+    "output_shape": {
+      "imageUrl": "generated infographic (data URI or provider URL)",
+      "error": "error or content-policy message"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "Logs usage (infographic_generation) but does not persist the image anywhere. Requires generate-infographic-content to have run first — a two-call sequence an agent must know about."
+  },
+  {
+    "name": "generate-infographic-content",
+    "description": "Condenses raw pasted text into structured infographic content (headline, content type, 5-7 key points) for generate-infographic.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "content"
+      ],
+      "properties": {
+        "content": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "headline": "headline under 8 words",
+      "contentType": "'stats' | 'list' | 'comparison' | 'timeline' | 'hierarchy'",
+      "points": "array of 5-7 short strings"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Uses forced tool_choice function-calling, guaranteeing structured output — the pattern the rest of the surface should copy. Logs usage as infographic_content_extraction. CALLER FLOW: Always step 1 of the generate-infographic pair; its output is not the user-facing deliverable."
+  },
+  {
+    "name": "generate-landing-page-copy",
+    "description": "Generates full landing-page copy, or regenerates a single named section, for a described business.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "businessInfo"
+      ],
+      "properties": {
+        "businessInfo": {
+          "type": "object",
+          "properties": {
+            "businessName": {
+              "type": "string"
+            },
+            "industry": {
+              "type": "string"
+            },
+            "landingPageGoal": {
+              "type": "string"
+            },
+            "targetAudience": {
+              "type": "string"
+            },
+            "mainOffer": {
+              "type": "string"
+            }
+          }
+        },
+        "regenerateSection": {
+          "type": "string",
+          "enum": [
+            "hero",
+            "benefits",
+            "socialProof",
+            "features",
+            "faq",
+            "finalCta"
+          ]
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "generatedCopy": "full copy object, or a single section when regenerating"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "generatedCopy changes shape depending on whether regenerateSection was passed — one key, two contracts. Stateless, no persistence. CALLER FLOW: AIGenerateButton.tsx:37 - returns data.generatedCopy used directly."
+  },
+  {
+    "name": "generate-landing-page-from-lead-magnet",
+    "description": "Generates landing-page copy framed around a free lead-magnet download rather than a paid offer.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "leadMagnetContent",
+        "businessInfo"
+      ],
+      "properties": {
+        "leadMagnetContent": {
+          "type": "object"
+        },
+        "businessInfo": {
+          "type": "object"
+        },
+        "brandingInfo": {
+          "type": "object"
+        },
+        "languageCode": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "LeadMagnetGenerator.tsx:508-560 - (1) client saves the lead magnet to lead_magnet_projects to get leadMagnetId, (2) invokes generate-landing-page-from-lead-magnet to get lpCopyData.landingPageCopy, (3) client inserts a landing_page_projects row embedding that copy + leadMagnetId. Publishing is a later, separate publish-landing-page call.",
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "landingPageCopy": "structured copy object",
+      "metadata": "{leadMagnetTitle, generatedFor, language}"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "appears unused — the lead magnet UI calls the content/image/multilingual siblings, not this one."
+  },
+  {
+    "name": "generate-laptop-mockup",
+    "description": "Composites an uploaded screenshot into a photorealistic MacBook Pro mockup scene.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "image"
+      ],
+      "properties": {
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "description": "image URL or data URI"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "image": "generated mockup image (URL or data URI)"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "Fully hardcoded prompt — always a MacBook Pro on the same desk. No device or style options despite the generic name. No persistence. CALLER FLOW: AppDesigner.tsx:184 - returns {image}; users often run it after generate-hero-image but each call is complete on its own."
+  },
+  {
+    "name": "generate-lead-magnet-content",
+    "description": "Generates a structured premium lead-magnet document (title, intro, two sections of three tactical items, conclusion) in English.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "title",
+        "businessInfo"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "businessInfo": {
+          "type": "object",
+          "properties": {
+            "industry": {
+              "type": "string"
+            },
+            "idealCustomer": {
+              "type": "string"
+            },
+            "mainProblem": {
+              "type": "string"
+            },
+            "customerJourney": {
+              "type": "string"
+            }
+          }
+        },
+        "templateId": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "LeadMagnetGenerator.tsx:151-200 - runs in Promise.all with generate-lead-magnet-image; both results are merged client-side into structuredContent, which later feeds the landing-page step.",
+    "server_execution": "sync",
+    "output_shape": {
+      "content": "structured lead magnet JSON"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Forced tool_choice, so output is reliably structured. No persistence, no usage logging."
+  },
+  {
+    "name": "generate-lead-magnet-image",
+    "description": "Generates a culturally-styled lead-magnet cover image, returning a base64 data URL with an SVG gradient fallback.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "title",
+        "industry"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "industry": {
+          "type": "string"
+        },
+        "targetLanguage": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "image": "base64 data URL PNG, or SVG fallback",
+      "url": "hosted FAL image URL",
+      "fallback": "true when generation failed"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "Polls the FAL queue inline for up to 60s despite an async backend. WEIRD: never returns an error — always 200, silently substituting a gradient, so an agent cannot tell success from failure without checking `fallback`. CALLER FLOW: LeadMagnetGenerator.tsx:180 - fired inside a Promise.all with the text generator as part of a larger multi-step build, but the image call itself completes in one round trip."
+  },
+  {
+    "name": "generate-lead-magnet-multilingual",
+    "description": "Generates a natively localized (not translated) lead-magnet document in a target language and culture.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "title",
+        "businessInfo",
+        "targetLanguage"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "businessInfo": {
+          "type": "object",
+          "properties": {
+            "industry": {
+              "type": "string"
+            },
+            "idealCustomer": {
+              "type": "string"
+            },
+            "mainProblem": {
+              "type": "string"
+            },
+            "customerJourney": {
+              "type": "string"
+            }
+          }
+        },
+        "targetLanguage": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "Same call site (LeadMagnetGenerator.tsx:166-187), selected instead of generate-lead-magnet-content when targetLanguage !== 'en-US'; parallel with generate-lead-magnet-image, results merged client-side.",
+    "server_execution": "sync",
+    "output_shape": {
+      "content": "structured lead magnet JSON in the target language"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "appears unused — the UI calls the English variant. Requires OPENAI_API_KEY directly (no gateway fallback). Uses the shared cultural-prompts helper."
+  },
+  {
+    "name": "generate-logo",
+    "description": "Generates logo variations (PNG + vectorized SVG) via Ideogram 3.0 + Recraft, persists them to storage, and auto-saves them to the user's image library.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (role in admin | elite_member | beast)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "companyName",
+        "industry",
+        "style"
+      ],
+      "properties": {
+        "companyName": {
+          "type": "string"
+        },
+        "industry": {
+          "type": "string"
+        },
+        "tagline": {
+          "type": "string"
+        },
+        "style": {
+          "type": "string"
+        },
+        "primaryColor": {
+          "type": "string"
+        },
+        "secondaryColor": {
+          "type": "string"
+        },
+        "aiPickColors": {
+          "type": "boolean",
+          "default": false
+        },
+        "iconStyle": {
+          "type": "string",
+          "enum": [
+            "text",
+            "icon",
+            "combined"
+          ],
+          "default": "combined"
+        },
+        "additionalDetails": {
+          "type": "string"
+        },
+        "aspectRatio": {
+          "type": "string",
+          "default": "1:1"
+        },
+        "variationCount": {
+          "type": "number",
+          "default": 1
+        },
+        "useAIEnhancement": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "logos": "array of {png, svg, savedImageId}",
+      "savedToLibrary": "boolean",
+      "success": "true",
+      "message": "summary"
+    },
+    "writes_table": "user_images; storage bucket user-images",
+    "output_kind": "media",
+    "notes": "The only generation function that persists server-side to user_images on its own. Because savedImageId is returned, it is the closest existing function to the source_table+source_id contract. CALLER FLOW: LogoGenerator.tsx:73 - single call; function persists server-side itself."
+  },
+  {
+    "name": "generate-newsletter",
+    "description": "Generates a newsletter draft from curated news articles and project settings, optionally with knowledge-base context.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "articles",
+        "project"
+      ],
+      "properties": {
+        "articles": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "project": {
+          "type": "object",
+          "properties": {
+            "kbId": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "newsletter": "generated newsletter content"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Manual JWT check (verify_jwt=false per code comment). Pulls up to 10 knowledge_base_chunks when project.kbId is supplied. Articles are a mandatory input by product rule. CALLER FLOW: NewsletterGenerator.tsx:279 - consumes previously selected articles and returns the full newsletter in one shot."
+  },
+  {
+    "name": "generate-personas",
+    "description": "Generates one detailed customer persona at a time, avoiding duplication with previously generated ones.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "industry",
+        "productService",
+        "pricePoint",
+        "personaNumber"
+      ],
+      "properties": {
+        "industry": {
+          "type": "string"
+        },
+        "productService": {
+          "type": "string"
+        },
+        "pricePoint": {
+          "type": "string"
+        },
+        "targetMarket": {
+          "type": "string"
+        },
+        "currentInsights": {
+          "type": "string"
+        },
+        "geoFocus": {
+          "type": "string"
+        },
+        "personaNumber": {
+          "type": "integer"
+        },
+        "previousPersonas": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "PersonaGenerator.tsx:105 loops i=1..3 invoking generate-personas sequentially, passing personaNumber=i and previousPersonas (the accumulated text) so the model avoids duplicates; the client concatenates all three responses and then inserts one combined row into persona_projects (~line 145).",
+    "server_execution": "sync",
+    "output_shape": {
+      "persona": "generated persona text"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Plural name, singular output — one persona per call; the caller loops and passes previousPersonas back in to avoid repeats. Does not write persona_projects."
+  },
+  {
+    "name": "generate-reset-link",
+    "description": "Legacy migration endpoint that issues a custom reset token for an old_users email and redirects the browser to the reset page.",
+    "auth": "public",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "email"
+      ],
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "passed as ?email= query param, not a JSON body"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "__redirect": "302 with Location to the reset page"
+    },
+    "writes_table": "password_reset_tokens",
+    "output_kind": "action",
+    "notes": "WEIRD for declaration: GET with a query param and a 302 response — the only function on the surface with no JSON contract at all. Redirects generically for unknown emails to avoid enumeration. CALLER FLOW: Never invoked from src/; server-side helper used by request-password-reset / admin-send-password-reset / send-password-reset-email to mint the token."
+  },
+  {
+    "name": "generate-style-thumbnails",
+    "description": "Admin batch utility that regenerates the preview thumbnail for every infographic style template.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (has_role admin)",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "true",
+      "message": "'Generated X/Y thumbnails'",
+      "results": "array of {styleId, success, url | error, skipped}"
+    },
+    "writes_table": "storage bucket style-thumbnails",
+    "output_kind": "media",
+    "notes": "appears unused — no references in src/ or other functions; a manual ops tool. Loops ~25 styles sequentially with a full AI round-trip each; timeout risk. CALLER FLOW: No client call site anywhere in src/ and no server-to-server caller; classified internal-only by absence of evidence, likely legacy/unused."
+  },
+  {
+    "name": "generate-suno-lyrics",
+    "description": "Generates song lyrics from a prompt via KIE.ai's Suno API.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "prompt"
+      ],
+      "properties": {
+        "prompt": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "LyricsGenerator.tsx:75 starts the job and receives taskId; pollTaskStatus (lines 16-63) calls check-suno-status every 5s (max 30 attempts) until SUCCESS/FAILED, then reads data.data.response.text as the final lyrics.",
+    "server_execution": "sync",
+    "output_shape": {
+      "code": "KIE.ai response code",
+      "data": "lyrics payload as returned by KIE.ai"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Provider passthrough envelope ({code, data}) rather than a Revven envelope. Sends a placeholder callBackUrl because the app polls instead."
+  },
+  {
+    "name": "generate-suno-music",
+    "description": "Starts AI music generation via KIE.ai's Suno API and returns a task id for polling.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "type": "string"
+        },
+        "callBackUrl": {
+          "type": "string"
+        }
+      },
+      "description": "Additional KIE.ai generate params are passed through as-is"
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "MusicGenerator.tsx:231 inserts a pending job row client-side, then calls generate-suno-music (line 263) which returns a Suno taskId; client writes taskId onto the job row (updateMusicJobTaskId) and a polling loop calls check-suno-status with that taskId (line 78) until the job flips complete/failed.",
+    "server_execution": "job+poll (poll: check-suno-status)",
+    "output_shape": {
+      "code": "KIE.ai response code",
+      "data": "contains taskId and generation metadata"
+    },
+    "writes_table": null,
+    "output_kind": "record",
+    "notes": "WEIRD: arbitrary extra body params are forwarded to the provider unvalidated, so no closed input schema can be written from code. Surfaces provider 429 and 401/403 with specific messages."
+  },
+  {
+    "name": "generate-table-of-contents",
+    "description": "Generates a structured table of contents (chapter titles, descriptions, key points) for a non-fiction ebook.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "title",
+        "topic",
+        "targetAudience",
+        "tone"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "topic": {
+          "type": "string"
+        },
+        "targetAudience": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string"
+        },
+        "numChapters": {
+          "type": "integer",
+          "default": 10
+        },
+        "language": {
+          "type": "string",
+          "default": "English"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "tableOfContents": "array of {chapterNumber, title, description, keyPoints[]}"
+    },
+    "writes_table": null,
+    "output_kind": "record",
+    "notes": "Not persisted — the client saves the TOC into ebook_projects afterwards. Step 2 of a 4-step ebook chain (title -> TOC -> chapter xN -> export). CALLER FLOW: TOCEditor.tsx:28 - returns the full tableOfContents array."
+  },
+  {
+    "name": "generate-vector",
+    "description": "Generates an SVG vector image from a text prompt via Recraft V4 Pro on FAL.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "prompt"
+      ],
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 2000
+        },
+        "image_size": {
+          "type": "string",
+          "enum": [
+            "square_hd",
+            "square",
+            "portrait_4_3",
+            "portrait_16_9",
+            "landscape_4_3",
+            "landscape_16_9"
+          ],
+          "default": "square_hd"
+        },
+        "colors": {
+          "type": "array"
+        },
+        "enable_safety_checker": {
+          "type": "boolean",
+          "default": true
+        },
+        "background_color": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "true",
+      "image": "{url, file_name, content_type, file_size}"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "WEIRD (persistence gap): output lands in no table and no Revven storage bucket — the FAL URL is returned raw. Nothing to card, open, or mirror. Also uses snake_case input keys while its siblings use camelCase. No usage logging. CALLER FLOW: VectorGenerator.tsx:81 - returns {image:{url,file_name}} used directly for display/download; nothing persisted."
+  },
+  {
+    "name": "generate-video",
+    "description": "Generates a video from text, image, first/last frame, storyboard, or lipsync input across ~16 provider models, enforcing a monthly quota, returning an async job id.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (unlimited for admin | beast; all others capped by user_video_plans.monthly_limit, default 10/month)",
+    "input_schema": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "imageUrl": {
+          "type": "string"
+        },
+        "audioUrl": {
+          "type": "string"
+        },
+        "firstFrameUrl": {
+          "type": "string"
+        },
+        "lastFrameUrl": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "text-to-video",
+            "image-to-video",
+            "first-last-frame",
+            "storyboard",
+            "lipsync"
+          ],
+          "default": "text-to-video"
+        },
+        "model": {
+          "type": "string",
+          "enum": [
+            "veo",
+            "kling",
+            "kling-text",
+            "kling-image",
+            "kling-o3",
+            "aurora",
+            "wan",
+            "seedance",
+            "seedance-mini",
+            "pixverse",
+            "sora2",
+            "sora2-pro",
+            "ray2",
+            "hailuo02",
+            "pika22",
+            "happyhorse"
+          ],
+          "default": "veo"
+        },
+        "storyboardShots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "imageUrl": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "quality": {
+          "type": "string",
+          "enum": [
+            "fast",
+            "standard"
+          ],
+          "default": "fast"
+        },
+        "size": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "high"
+          ]
+        },
+        "duration": {
+          "type": "string",
+          "default": "10s"
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "9:16",
+            "16:9",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9"
+          ]
+        },
+        "resolution": {
+          "type": "string",
+          "enum": [
+            "720p",
+            "1080p"
+          ]
+        },
+        "generateAudio": {
+          "type": "boolean"
+        },
+        "guidanceScale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "audioGuidanceScale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "Creator.tsx:1380 calls generate-video {prompt,model,params} -> jobId/requestId; client polls check-video-status (Creator.tsx:348/490/1545) until completed/failed; on completion the client persists the result URL via the same storage-upload + user_images insert path.",
+    "server_execution": "job+poll (poll: check-video-status)",
+    "output_shape": {
+      "status": "'processing'",
+      "requestId": "FAL job id",
+      "taskId": "KIE job id",
+      "userId": "echoed user id",
+      "model": "model used",
+      "mode": "mode used",
+      "message": "human-readable status"
+    },
+    "writes_table": "usage_logs (video_generation, deducted at submit); pending_video_jobs",
+    "output_kind": "action",
+    "notes": "WEIRD: the job identifier key differs by provider — requestId for FAL models, taskId for KIE models. Credit is deducted at submit and refunded later by check-video-status. Hailuo02 enforces a 2000-char prompt cap before deduction."
+  },
+  {
+    "name": "generate-voice-profile",
+    "description": "Derives a competitor writing-voice style guide from their analyzed emails and stores it on the competitor record.",
+    "auth": "user-jwt",
+    "tier_gating": "none in code (caller-side gating only)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "competitor_id"
+      ],
+      "properties": {
+        "competitor_id": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "voice_prompt": "style-guide text",
+      "confidence_score": "0-100 based on email volume",
+      "emails_analyzed": "count",
+      "voice_data": "aggregated stats"
+    },
+    "writes_table": "competitors",
+    "output_kind": "text",
+    "notes": "Requires at least 5 analyzed emails. Ownership enforced. Part of the Beast-tier Competitor Intelligence feature but the tier is not checked here. CALLER FLOW: VoiceProfileTab.tsx:43 - one call returns the profile."
+  },
+  {
+    "name": "generate-vsl-script",
+    "description": "Generates or refines a complete video sales letter script from product and audience inputs.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "project"
+      ],
+      "properties": {
+        "project": {
+          "type": "object",
+          "properties": {
+            "productName": {
+              "type": "string"
+            },
+            "whatItDoes": {
+              "type": "string"
+            },
+            "price": {
+              "type": "string"
+            },
+            "targetAudience": {
+              "type": "string"
+            },
+            "mainBenefit": {
+              "type": "string"
+            },
+            "uniqueMechanism": {
+              "type": "string"
+            },
+            "mainProblem": {
+              "type": "string"
+            },
+            "whatTheyTried": {
+              "type": "string"
+            },
+            "dreamOutcome": {
+              "type": "string"
+            },
+            "vslLength": {
+              "type": "string"
+            },
+            "tone": {
+              "type": "string"
+            },
+            "energyLevel": {
+              "type": "number"
+            },
+            "guarantee": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string"
+            }
+          }
+        },
+        "existingScript": {
+          "type": "string"
+        },
+        "refinement": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "script": "full VSL script text with section markers"
+    },
+    "writes_table": "ai_usage_logs",
+    "output_kind": "text",
+    "notes": "Does not write vsl_projects — the client persists. Manual JWT verification rather than the shared helper. CALLER FLOW: VSLGenerator.tsx:322 / :366 - optional independent refine, same pattern as generate-email."
+  },
+  {
+    "name": "generate-youtube-script",
+    "description": "Generates a YouTube script from a news article and creative parameters, optionally applying a saved brand voice.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "newsArticle": {
+          "type": "object"
+        },
+        "scriptType": {
+          "type": "string"
+        },
+        "niche": {
+          "type": "string"
+        },
+        "angle": {
+          "type": "string"
+        },
+        "targetDuration": {
+          "type": "string"
+        },
+        "brandVoiceId": {
+          "type": "string"
+        },
+        "existingScript": {
+          "type": "string"
+        },
+        "refinement": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "script": "generated script text"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Requires ANTHROPIC_API_KEY (direct Anthropic, not the gateway). Enforces brand_voices ownership before reading brand_voice_responses, 403 otherwise. Nothing in the schema is marked required, so an empty call is accepted. CALLER FLOW: NewsJackingYouTube.tsx:241 / :307 - optional independent refine."
+  },
+  {
+    "name": "get-heygen-voices",
+    "description": "Returns the cleaned, deduped list of English HeyGen voices with preview audio for the avatar and video tools.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "description": "No body required"
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "voices": "array of {voice_id, name, display_name, previewUrl, language, gender, tags}"
+    },
+    "writes_table": null,
+    "output_kind": "record",
+    "notes": "Paginates up to 10 pages (1000 voices) from HeyGen on every call with no caching. Requires HEYGEN_API_KEY, 503 if unset. Good read-only agent tool. CALLER FLOW: useHeyGenVoices.ts:62 - returns the voice list used to populate the picker before generate-avatar-video."
+  },
+  {
+    "name": "get-realtime-token",
+    "description": "Issues a WebRTC SDP answer or an ephemeral client token for a browser-side OpenAI Realtime voice session.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "instructions": {
+          "type": "string"
+        },
+        "sdp": {
+          "type": "string",
+          "description": "when present, performs the WebRTC SDP exchange; otherwise mints an ephemeral token"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "sdp": "WebRTC SDP answer (WebRTC mode)",
+      "client_secret": "{value, expires_at} ephemeral token (token mode)"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "Two entirely different response shapes selected by presence of one optional field. Model gpt-realtime-1.5. Distinguishes OpenAI billing errors from Revven membership limits in its error text. CALLER FLOW: RealtimeAudio.ts:306 - client creates the WebRTC offer locally, makes one call passing the SDP offer, sets the returned SDP answer. The ensuing session is a direct WebRTC/data-channel connection to OpenAI, not further edge calls."
+  },
+  {
+    "name": "handle-form-submission",
+    "description": "Public opt-in endpoint for published landing pages: validates and stores a lead, then triggers lead-magnet delivery.",
+    "auth": "public",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "landing_page_id",
+        "email"
+      ],
+      "properties": {
+        "landing_page_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "lead_magnet_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "first_name": {
+          "type": "string"
+        },
+        "last_name": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "company": {
+          "type": "string"
+        },
+        "opted_in_marketing": {
+          "type": "boolean"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "submission_id": "uuid"
+    },
+    "writes_table": "form_submissions",
+    "output_kind": "record",
+    "notes": "Public by design (anonymous visitors). Zod-validated; verifies the landing page exists. Auto-invokes send-lead-magnet when lead_magnet_id is present. CALLER FLOW: Called by the inline script of the server-generated published landing page (publish-landing-page/index.ts:125,263), not by the authenticated SPA."
+  },
+  {
+    "name": "image-to-coloring-page",
+    "description": "Converts an uploaded photo into black-and-white line art and stores the result.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "imageUrl"
+      ],
+      "properties": {
+        "imageUrl": {
+          "type": "string"
+        },
+        "loraUrl": {
+          "type": "string"
+        },
+        "loraTriggerPhrase": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "coloringPageUrl": "stored coloring page URL",
+      "message": "success message",
+      "error": "content policy or generic error"
+    },
+    "writes_table": "storage bucket coloring-pages",
+    "output_kind": "media",
+    "notes": "Non-standard auth: builds a service-role client and calls getUser manually, treating a bad token as 'anonymous' then 401ing — functionally user-jwt but not via _shared/auth.ts. Retries 3x on 503. No DB row, only a bucket object. CALLER FLOW: AutomaticGenerator.tsx:52, PageGenerator.tsx:37, PageByPageGenerator.tsx:44 - one call returns the finished page; no chained persistence."
+  },
+  {
+    "name": "image-to-prompt",
+    "description": "Analyzes an image and returns a structured description (detailed prompt, style tags, palette) suitable for regenerating similar images.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "image_data"
+      ],
+      "properties": {
+        "image_data": {
+          "type": "string",
+          "description": "image URL or data URI"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "content": "raw model text expected to be JSON with detailed_prompt, short_prompt, style_tags, technical_tags, color_palette, mood, recommended_for — NOT parsed or validated server-side"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "WEIRD: returns an unparsed string the caller must JSON.parse, with no guarantee it is valid JSON. Sibling generate-infographic-content solves the same problem with forced tool-calling. CALLER FLOW: Dashboard.tsx:170 raw fetch to /functions/v1/image-to-prompt with {image_data}; result rendered directly. The later profiles.total_prompts_transformed increment (Dashboard.tsx:323) is a shared usage counter, not part of the capability."
+  },
+  {
+    "name": "ingest-competitor-email",
+    "description": "Resend inbound webhook that stores a monitored competitor email, updates competitor stats, and triggers analysis.",
+    "auth": "public (Svix signature verified against RESEND_SIGNING_SECRET)",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "description": "Svix-signed Resend email.received payload with data.email_id, from, to, subject, created_at"
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "email_id": "stored email uuid",
+      "duplicate": "true when already ingested"
+    },
+    "writes_table": "competitor_emails; competitors (stats)",
+    "output_kind": "record",
+    "notes": "Webhook target, not agent-callable. Deduplicates on external_email_id. Auto-invokes analyze-competitor-email. CALLER FLOW: No client invoke; inbound-email webhook (matches the monitoring_email setup in AddCompetitorModal.tsx)."
+  },
+  {
+    "name": "ingest-my-email",
+    "description": "Resend inbound webhook that stores an email sent to a user's unique alias and triggers self-analysis.",
+    "auth": "public (Svix signature verified against RESEND_SIGNING_SECRET)",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "description": "Svix-signed payload with to_email, from_email, from_name, subject, html_body, text_body, received_date"
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "email_id": "stored email uuid"
+    },
+    "writes_table": "my_emails",
+    "output_kind": "record",
+    "notes": "Derives user_id from the recipient address pattern and uses the presence of a user_comparison_settings row as a proxy for 'feature enabled'. Webhook target, not agent-callable. CALLER FLOW: No client invoke; webhook-style ingestion that in turn calls analyze-my-email."
+  },
+  {
+    "name": "late-cancel-post",
+    "description": "Cancels (deletes) a previously scheduled social post via the Late API, treating an already-deleted post as success.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "postId"
+      ],
+      "properties": {
+        "postId": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "message": "human-readable status",
+      "alreadyDeleted": "true when the post was already gone",
+      "error": "error message on failure"
+    },
+    "writes_table": null,
+    "output_kind": "action",
+    "notes": "BUG: a console.log references an undefined `user.id` (only `claimsData` exists), throwing a ReferenceError before the Late API is ever called — the function is effectively always 500. Do not declare until fixed. CALLER FLOW: late-api.ts:242 with postId."
+  },
+  {
+    "name": "late-connect-account",
+    "description": "Starts a social platform OAuth connection by requesting a connect URL from the Late API for a platform and profile.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "platform",
+        "profileId",
+        "redirectUrl"
+      ],
+      "properties": {
+        "platform": {
+          "type": "string"
+        },
+        "profileId": {
+          "type": "string"
+        },
+        "redirectUrl": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "__passthrough": "raw Late API /connect/{platform} response (contains the connect URL)",
+      "error": "error message",
+      "requiresByok": "true when the platform needs a bring-your-own-key credential (403)"
+    },
+    "writes_table": null,
+    "output_kind": "record",
+    "notes": "Response is an un-enveloped provider passthrough — no stable contract to declare. No validation that platform/profileId are non-empty before URL interpolation. CALLER FLOW: src/lib/late-api.ts:37 via ConnectedAccountsManager.tsx:103; returns an OAuth authUrl and the OAuth completion happens on Late's side."
+  },
+  {
+    "name": "late-disconnect-account",
+    "description": "Disconnects a connected social account from the Late API by accountId.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "accountId"
+      ],
+      "properties": {
+        "accountId": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "__passthrough": "raw Late API DELETE /accounts/{accountId} response",
+      "error": "error message"
+    },
+    "writes_table": null,
+    "output_kind": "action",
+    "notes": "WEIRD: does not delete the matching user_connected_accounts row, so the local ownership record goes stale after a disconnect. Retries up to 3x only when the error text contains 'dns error'. Failures return 400, not 500. CALLER FLOW: late-api.ts:208 via ConnectedAccountsManager.tsx:269."
+  },
+  {
+    "name": "late-edit-post",
+    "description": "Edits the content of an existing scheduled post via the Late API.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "postId",
+        "content"
+      ],
+      "properties": {
+        "postId": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "__passthrough": "raw Late API PUT /posts/{postId} response, or {success:true} on an empty body",
+      "error": "error message"
+    },
+    "writes_table": null,
+    "output_kind": "record",
+    "notes": "BUG: same undefined `user.id` console.log ReferenceError as late-cancel-post — effectively always 500. Do not declare until fixed. CALLER FLOW: late-api.ts:229 with postId + new content."
+  },
+  {
+    "name": "late-get-accounts",
+    "description": "Lists the caller's connected social accounts for a Late profile, optionally claiming newly connected accounts for a platform.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "profileId"
+      ],
+      "properties": {
+        "profileId": {
+          "type": "string"
+        },
+        "registerNewForPlatform": {
+          "type": "string",
+          "description": "platform to auto-claim accounts for immediately after a connect flow"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "accounts": "array of account objects (accountId added), filtered to those owned by the caller",
+      "__passthrough": "other Late API /accounts fields"
+    },
+    "writes_table": "user_connected_accounts",
+    "output_kind": "record",
+    "notes": "SECURITY-ADJACENT: registerNewForPlatform upserts matching accounts as owned by the caller without verifying the OAuth state, relying only on the client-supplied platform plus timing — a caller with the right profileId and platform could claim an account connected by someone else. Worth a look independently of the tool-declaration work. CALLER FLOW: late-api.ts:81 - one-shot account list."
+  },
+  {
+    "name": "late-get-profile",
+    "description": "Gets or creates the caller's Late scheduling profile and caches the mapping.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "businessName": {
+          "type": "string",
+          "description": "display name used when creating a new profile"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "profileId": "Late profile _id",
+      "error": "error message"
+    },
+    "writes_table": "user_late_profiles",
+    "output_kind": "record",
+    "notes": "Uses auth.getUser(jwt) on a service-role client rather than the getClaims pattern its siblings use. A user_late_profiles lookup error is silently ignored. CALLER FLOW: late-api.ts:158 via ContentCalendar.tsx:410; retries once with a refreshed token on auth failure (lines 182-201) - resilience retry, not a second step."
+  },
+  {
+    "name": "late-get-scheduled-posts",
+    "description": "Retrieves scheduled and draft posts in a date range for a profile, filtered to accounts the caller owns.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "profileId"
+      ],
+      "properties": {
+        "profileId": {
+          "type": "string"
+        },
+        "startDate": {
+          "type": "string"
+        },
+        "endDate": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "posts": "merged scheduled + draft posts owned by the caller (drafts tagged status:'draft')",
+      "error": "error message"
+    },
+    "writes_table": null,
+    "output_kind": "record",
+    "notes": "startDate/endDate are interpolated into the provider query string without validation. A failed draft fetch is swallowed and yields an empty draft list. Returns an empty array without calling Late when the user owns no accounts. CALLER FLOW: late-api.ts:140 - single fetch for a date range."
+  },
+  {
+    "name": "late-schedule-post",
+    "description": "Schedules or immediately publishes a social post across one or more owned platform accounts, uploading any base64 media to storage first.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "content",
+        "platforms"
+      ],
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "scheduledFor": {
+          "type": "string",
+          "description": "ISO datetime; required unless publishNow"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "platform",
+              "accountId"
+            ],
+            "properties": {
+              "platform": {
+                "type": "string"
+              },
+              "accountId": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{24}$"
+              }
+            }
+          }
+        },
+        "mediaUrls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "public URL or data:image/... base64"
+          }
+        },
+        "publishNow": {
+          "type": "boolean"
+        },
+        "subreddit": {
+          "type": "string",
+          "description": "Reddit only"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "__passthrough": "raw Late API POST /posts response",
+      "error": "error message, forwarded from Late where possible"
+    },
+    "writes_table": "storage bucket post-images (no DB row)",
+    "output_kind": "record",
+    "notes": "The strongest validation in the family: checks accountId format and ownership in user_connected_accounts before forwarding. Uses auth.getUser(jwt) rather than getClaims. WEIRD: creates a real scheduled post but writes no Revven row, so there is nothing local to card or mirror — the post exists only in Late. CALLER FLOW: late-api.ts:96 - caption/media/platforms/time in one call; no draft+confirm split."
+  },
+  {
+    "name": "lead-magnet-chat",
+    "description": "Streaming chatbot that walks a user from discovery to a finished lead-magnet checklist or cheat sheet.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "messages"
+      ],
+      "properties": {
+        "messages": {
+          "type": "array"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "LeadMagnetGenerator.tsx - two raw-fetch SSE calls in the same wizard: line 272 streams content-idea recommendations, then line 359 streams title variations from a prompt seeded with the chosen recommendation. Conversation context lives entirely in client state; there is no server-side memory.",
+    "server_execution": "sync (streaming)",
+    "output_shape": {
+      "__stream": "SSE chat.completion.chunk deltas; JSON error body for 429/402"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Uses OpenAI directly (gpt-5-2025-08-07), not the gateway, so it fails independently of the rest of the surface when OpenAI credits run out."
+  },
+  {
+    "name": "migrate-base64-images",
+    "description": "Admin batch job that moves base64 data-URI images in user_images into storage, backing up the originals.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (has_role admin)",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "optional, scope to one user"
+        },
+        "batchSize": {
+          "type": "number",
+          "default": 50
+        },
+        "dryRun": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "Library.tsx:84 / MyLibrary.tsx:128 - fired automatically on library load with {userId,batchSize:20}; when data.migrated>0 the client invalidates the ['userImages'] query and refetches user_images from the DB. Two client-driven steps behind one 'view library' capability.",
+    "server_execution": "job+poll (re-invoke itself until done=true)",
+    "output_shape": {
+      "success": "boolean",
+      "migrated": "count migrated this batch",
+      "failed": "count failed",
+      "processed": "rows processed",
+      "done": "false when more batches remain",
+      "errors": "per-row error strings"
+    },
+    "writes_table": "user_images; user_images_base64_backup",
+    "output_kind": "action",
+    "notes": "WEIRD job pattern: pagination-by-re-invocation with a `done` flag rather than a job id — a third async idiom on the surface. Relevant to the nine 2.4MB data-URI rows that forced md5(url) indexing."
+  },
+  {
+    "name": "morph-image",
+    "description": "Transforms an uploaded reference photo into a requested style while preserving subject identity (GPT Image 1.5 edit); returns a job id to poll.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (role in admin | elite_member | beast)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "imageData",
+        "prompt"
+      ],
+      "properties": {
+        "imageData": {
+          "type": "string",
+          "minLength": 1,
+          "description": "base64 data URI"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "MorphMe.tsx:209 calls morph-image {imageData,prompt}; on {status:'processing',requestId} the client polls check-image-status with model:'morphGptImage15' (MorphMe.tsx:182) until imageUrl; client then saveOutputToLibrary (MorphMe.tsx:73) uploads base64 to storage and inserts the DB row.",
+    "server_execution": "job+poll (poll: check-image-status)",
+    "output_shape": {
+      "status": "'processing'",
+      "requestId": "FAL job id",
+      "model": "'morphGptImage15'"
+    },
+    "writes_table": "storage bucket user-images (reference photo); usage_logs (morph_image); ai_job_owners",
+    "output_kind": "action",
+    "notes": "WEIRD: injects a hardcoded 'identity lock' prompt describing a specific subject's age/hair/ethnicity — a leftover from one use case, applied to every caller. No refund path on failure."
+  },
+  {
+    "name": "process-document",
+    "description": "Extracts plain text from a single uploaded chat attachment (PDF, DOCX, or text) in storage.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "filePath"
+      ],
+      "properties": {
+        "filePath": {
+          "type": "string",
+          "description": "path within the chat-documents bucket"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "FileUpload.tsx:120-140 - client uploads the file to storage bucket 'chat-documents' via supabase.storage.upload(), then invokes process-document {filePath}; the storage path is what carries between the two steps.",
+    "server_execution": "sync",
+    "output_shape": {
+      "text": "extracted text",
+      "fileName": "basename",
+      "fileType": "extension"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Uses a vision-capable model to OCR PDFs and DOCX. Returns 403 on auth failure rather than 401."
+  },
+  {
+    "name": "process-kb-document",
+    "description": "Full KB ingestion: downloads the document, extracts text (AI-assisted for PDF/DOCX), chunks it, embeds the chunks, and marks the document completed or failed.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "documentId"
+      ],
+      "properties": {
+        "documentId": {
+          "type": "string"
+        },
+        "phase": {
+          "type": "string",
+          "default": "auto"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "DocumentUpload.tsx:176-222 (also BrandVoiceCreator.tsx, useChatContext.ts, DocumentList.tsx) - client uploads the file to storage, inserts a documents row (status:'processing') itself to obtain documentId, then invokes process-kb-document {documentId,kbId,filePath}; the function updates that row asynchronously rather than returning the processed result. DocumentList.tsx:176 reprocesses by re-invoking with an existing documentId.",
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "status": "'completed' | 'failed'",
+      "chunk_count": "chunks created"
+    },
+    "writes_table": "knowledge_base_documents; knowledge_base_chunks (delete + insert per run)",
+    "output_kind": "record",
+    "notes": "574 lines, the heaviest KB function. Verifies KB ownership. WEIRD: it has a `phase` parameter implying a state machine but runs synchronously end to end — long documents are a timeout risk with no resumability. Note knowledge_base_chunks no longer carries the FSAOS ingest trigger (detached deliberately)."
+  },
+  {
+    "name": "publish-landing-page",
+    "description": "Publishes a landing-page project by generating a slug and sanitized static HTML, returning the public URL.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "projectId"
+      ],
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "slug": "URL slug",
+      "publicUrl": "full public serve-landing-page URL"
+    },
+    "writes_table": "landing_page_projects",
+    "output_kind": "record",
+    "notes": "Ownership enforced. Slug via the generate_landing_page_slug RPC; HTML sanitized with isomorphic-dompurify before storage. Returns a URL — a good card candidate once source_table/source_id are added. CALLER FLOW: PublishPanel.tsx:46 - {projectId} flips is_published, mints slug + public URL server-side, returns data.publicUrl/data.slug."
+  },
+  {
+    "name": "realtime-voice-chat",
+    "description": "WebSocket relay bridging a browser voice session to the OpenAI Realtime API.",
+    "auth": "user-jwt (Authorization header or ?token= query param)",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "description": "Not a JSON body — requires a WebSocket Upgrade request",
+      "properties": {}
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync (persistent websocket)",
+    "output_shape": {
+      "__websocket": "bidirectional proxy of raw OpenAI Realtime events"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "appears unused — no references in src/; get-realtime-token is the live voice path. Not declarable as a tool (websocket, no request/response shape). CALLER FLOW: No invoke/fetch reference in src/; the client's realtime path uses get-realtime-token + WebRTC instead. Likely legacy or non-src client."
+  },
+  {
+    "name": "regression-test",
+    "description": "Admin regression suite checking DB tables, storage buckets, RLS infrastructure, edge-function reachability, and key RPCs.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (admin role in user_roles)",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "description": "No body"
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "status": "'pass' | 'warning' | 'fail'",
+      "timestamp": "ISO time",
+      "duration_ms": "total runtime",
+      "summary": "passed/warning/failed counts",
+      "results": "array of individual test results",
+      "recommendations": "suggested next steps"
+    },
+    "writes_table": null,
+    "output_kind": "record",
+    "notes": "Makes many sequential live network calls; slow. Its hardcoded list of 'critical' functions is another drifting source of truth worth reconciling with this inventory. CALLER FLOW: useRegressionTest.ts:37 - one bodyless call returning the full report."
+  },
+  {
+    "name": "request-password-reset",
+    "description": "Public self-service forgot-password endpoint that emails a recovery link, always returning a generic success message.",
+    "auth": "public",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "email"
+      ],
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "Step 1 (AuthModal.tsx:179): email submitted to request-password-reset, which mints a token via generate-reset-link and emails the link. Step 2 (ResetPassword.tsx:152 or SetPassword.tsx:145): the page reads ?reset_token= from the URL and calls verify-reset-token {token,newPassword}. The token travels between the two client calls through the emailed URL, not in-memory state.",
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "always true",
+      "message": "generic message regardless of whether the account exists"
+    },
+    "writes_table": null,
+    "output_kind": "action",
+    "notes": "In-memory per-IP rate limit (5 per 15 min) that resets on cold start — effectively weak. Deliberately non-enumerable, so an agent can never learn whether it worked."
+  },
+  {
+    "name": "research-pain-points",
+    "description": "Generates a customer pain-points report (primary and secondary pains, emotional triggers, urgency factors) for a product or service.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "productService"
+      ],
+      "properties": {
+        "productService": {
+          "type": "string"
+        },
+        "targetAudience": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "painPoints": "plain-text report"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "No persistence, no usage logging. Output key mirrors the function name rather than a generic key — same pattern as research-target-audience. CALLER FLOW: email-generator/ProjectModal.tsx:260 - independent Research button bound to one form field."
+  },
+  {
+    "name": "research-target-audience",
+    "description": "Generates a target-audience report (demographics, psychographics, pains, goals, buying behaviour, comms preferences) for a product or service.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "productService"
+      ],
+      "properties": {
+        "productService": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "targetAudience": "plain-text report"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "No persistence, no usage logging. CALLER FLOW: email-generator/ProjectModal.tsx:225 - independent Research button; order relative to research-pain-points is user's choice."
+  },
+  {
+    "name": "rewrite-email",
+    "description": "Rewrites one of the user's emails applying selected improvements and returns before/after copy with predicted score deltas.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "myEmailId"
+      ],
+      "properties": {
+        "myEmailId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "improvements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "improve_subject",
+              "add_urgency",
+              "add_proof",
+              "strengthen_cta"
+            ]
+          }
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "original": "{subject, body}",
+      "improved": "{subject, body}",
+      "changes_made": "array of strings",
+      "predicted_scores": "score object",
+      "explanation": "string"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "appears unused — referenced only in config.toml. Ownership enforced, logs usage, but persists nothing, so the rewrite is lost unless the caller stores it. CALLER FLOW: No client invoke found anywhere in src/."
+  },
+  {
+    "name": "scrape-webpage",
+    "description": "Authenticated proxy to Firecrawl that returns markdown, HTML, metadata, and optional screenshots for an arbitrary URL.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "formats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "onlyMainContent": {
+          "type": "boolean"
+        },
+        "waitFor": {
+          "type": "number"
+        },
+        "includeScreenshots": {
+          "type": "boolean"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "data": "Firecrawl scrape response passthrough"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Uses FIRECRAWL_API_KEY while the analyzer functions use a separate EBOOK_FIRECRAWL_API_KEY — two keys for one vendor. No rate limiting or usage logging; any logged-in user can drive unbounded third-party spend. High-value agent tool, so worth metering before declaring. CALLER FLOW: ScrapeForm.tsx:63 - raw fetch with manual Authorization/apikey headers; returns the scrape synchronously. Feeds analyze-scraped-content but is itself one call."
+  },
+  {
+    "name": "search-knowledge-base",
+    "description": "Semantic vector search over a knowledge base's chunks with keyword fallback and round-robin diversification across documents.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "query",
+        "kbId"
+      ],
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "kbId": {
+          "type": "string"
+        },
+        "matchCount": {
+          "type": "integer",
+          "default": 200
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "chunks": "array of {id, content, chunk_index, metadata, document_id, file_name, similarity}",
+      "method": "'semantic' or 'keyword' when it fell back"
+    },
+    "writes_table": null,
+    "output_kind": "record",
+    "notes": "Verifies KB ownership. Calls generate-embedding internally, then the search_kb_chunks RPC, falling back to full-text search. Good agent tool candidate as-is. CALLER FLOW: useChatContext.ts:51/78 and ChapterGenerator.tsx:70 - one call returning matched chunks used immediately."
+  },
+  {
+    "name": "send-lead-magnet",
+    "description": "Emails the lead-magnet download link to a form submitter, verifying the address matches the stored submission.",
+    "auth": "public",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "submissionId",
+        "email"
+      ],
+      "properties": {
+        "submissionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "email": {
+          "type": "string"
+        },
+        "firstName": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "Two callers, both second-step: LeadCaptureForm.tsx inserts a form_submissions row directly, then invokes send-lead-magnet {submissionId,email,firstName} (lines 57-94); LeadsSubmissionsTable.tsx:38 re-invokes it to resend for an existing submission.",
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "message": "delivery confirmation or error detail"
+    },
+    "writes_table": "form_submissions (delivery status)",
+    "output_kind": "action",
+    "notes": "No JWT — abuse is gated only by the email-must-match-submission check (403 on mismatch) plus the unguessable submissionId. Sends real email, so an agent-callable declaration would need a tighter gate."
+  },
+  {
+    "name": "send-password-reset-email",
+    "description": "Admin-only generation and Resend delivery of a recovery link to a specified user.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (has_role admin)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "email"
+      ],
+      "properties": {
+        "email": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "message": "confirmation"
+    },
+    "writes_table": null,
+    "output_kind": "action",
+    "notes": "appears unused — no src/ callers. Functionally duplicates admin-send-password-reset. CALLER FLOW: No client call site; intended for an admin-triggered send that no current UI exposes."
+  },
+  {
+    "name": "serve-landing-page",
+    "description": "Public endpoint serving the published static HTML for a landing page by slug — the live visitor-facing URL.",
+    "auth": "public",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "description": "No body; slug is a path segment, e.g. /serve-landing-page/{slug}"
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "__binary": "sanitized text/html document, or plain-text 'Page not found' / 'Internal server error'"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "Intentionally public. Re-sanitizes stored HTML with deno_dom on serve as defense in depth. Not agent-callable in any useful sense. CALLER FLOW: Public page renderer visited directly by end-user browsers at the URL minted by publish-landing-page; never called from the SPA."
+  },
+  {
+    "name": "stripe-webhook",
+    "description": "Stripe webhook receiver that keeps subscriptions and role grants in sync from checkout, subscription, and invoice events.",
+    "auth": "public (HMAC stripe-signature verification)",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "description": "Raw Stripe Event JSON; not user-invocable"
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "received": "acknowledgement to Stripe"
+    },
+    "writes_table": "user_subscriptions",
+    "output_kind": "action",
+    "notes": "Tries multiple webhook secrets (test, live, fallback) when verifying. Correctly has no frontend caller. Not declarable. CALLER FLOW: Webhook receiver called by Stripe (verifies stripe-signature); never called by client code."
+  },
+  {
+    "name": "tool-chat",
+    "description": "Generic single-turn, non-streaming chat completion with a caller-supplied system prompt, used by the Business Coach style tools.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (role in elite_member | beast | admin)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "messages",
+        "systemPrompt"
+      ],
+      "properties": {
+        "messages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "maxLength": 20
+              },
+              "content": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "systemPrompt": {
+          "type": "string",
+          "maxLength": 50000
+        },
+        "model": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "content": "assistant text response"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Anthropic direct for claude- models, otherwise OpenRouter (default google/gemini-3.1-pro-preview) with retry on 502/503/504. Blocks basic prompt-injection attempts asking for the system prompt with a canned refusal. WEIRD for agents: the caller supplies the system prompt, so this is effectively an open LLM proxy behind a tier gate. CALLER FLOW: Tool.tsx:156 and HooksOnTap.tsx:73 - one invoke per message send; titling and message persistence are separate independent capabilities, not chained by the client."
+  },
+  {
+    "name": "tools-guide-chat",
+    "description": "Streaming help chatbot answering questions about Revven's 23 platform tools from a hardcoded knowledge prompt.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "messages"
+      ],
+      "properties": {
+        "messages": {
+          "type": "array"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync (streaming)",
+    "output_shape": {
+      "__stream": "SSE chat.completion.chunk deltas; JSON error body for 429/402"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Its system prompt documents each tool's tier requirement, but nothing here enforces it — that hardcoded list is a second, drifting source of truth alongside this inventory. CALLER FLOW: ToolsHelper.tsx:79 - one raw fetch streaming the SSE body back in the same call."
+  },
+  {
+    "name": "track-offer",
+    "description": "Extracts structured offer and pricing details from an analyzed competitor email and upserts a deduplicated offer record.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "email_id"
+      ],
+      "properties": {
+        "email_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "offer_id": "uuid",
+      "offer_details": "structured offer object"
+    },
+    "writes_table": "offers; offer_emails",
+    "output_kind": "record",
+    "notes": "Called only internally by analyze-competitor-email; no UI trigger. Matches similar offers before inserting and links via the offer_emails join table. CALLER FLOW: No client reference; called server-to-server from analyze-competitor-email/index.ts:250."
+  },
+  {
+    "name": "train-lora",
+    "description": "Starts a FAL flux-lora-portrait-trainer job on the user's uploaded training images and marks the LoRA row as training.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "loraId",
+        "imagePaths"
+      ],
+      "properties": {
+        "loraId": {
+          "type": "string"
+        },
+        "imagePaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 15
+        },
+        "name": {
+          "type": "string"
+        },
+        "triggerPhrase": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "number",
+          "default": 2500,
+          "maximum": 2500
+        },
+        "learningRate": {
+          "type": "number",
+          "default": 9e-05
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "LoraTrainer.tsx:136-172 - client uploads each training image to storage first (collecting imagePaths), then calls train-lora {loraId,imagePaths,name,triggerPhrase,steps,learningRate}; progress is observed afterwards through the separate check-lora-status polling loop, not from this response.",
+    "server_execution": "job+poll (poll: check-lora-status)",
+    "output_shape": {
+      "success": "true",
+      "message": "'Training started...'",
+      "requestId": "FAL job id, also stored in trained_loras.lora_url"
+    },
+    "writes_table": "storage bucket lora-training (zip); trained_loras",
+    "output_kind": "action",
+    "notes": "No zod validation. WEIRD: the FAL request id is stored in the lora_url column until training completes. On error it re-parses the body via req.clone() to mark the row failed. Heavy resource, no tier gate."
+  },
+  {
+    "name": "transcribe-audio",
+    "description": "Transcribes audio with a Lovable Gateway to OpenAI fallback chain, hallucination detection and retry, and optional LLM formatting.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "audio"
+      ],
+      "properties": {
+        "audio": {
+          "type": "string",
+          "description": "base64 audio"
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string"
+        },
+        "formatOutput": {
+          "type": "boolean",
+          "description": "legacy alias for formatMode"
+        },
+        "formatMode": {
+          "type": "string",
+          "enum": [
+            "raw",
+            "light",
+            "smart"
+          ]
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "text": "final, optionally formatted transcription"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Scores transcripts for known hallucination phrases and repetition, retries with a different model, and blanks the text if still suspicious. Carries a legacy boolean alias (formatOutput) alongside the real enum (formatMode) — schema debt worth cleaning before declaration. CALLER FLOW: VoiceRecorder.tsx:109 and Transcription.tsx:181 - one call with the full base64 audio, transcript returned synchronously (raced against a client timeout, not polled)."
+  },
+  {
+    "name": "transform-prompt",
+    "description": "Enhances a raw user prompt into a detailed, optimized generation prompt for text, image, video, or image-to-video use.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "original_prompt"
+      ],
+      "properties": {
+        "original_prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "prompt_type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "image",
+            "video",
+            "image-to-video"
+          ],
+          "default": "text"
+        },
+        "image_data": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "enhanced_prompt": "the optimized prompt text"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "The working template for tool declaration. Zod-validated, single clear output key, passes through 429/402 from the gateway. Note it persists nothing — the prompt row Joel saw comes from the client writing to prompts separately. CALLER FLOW: No direct client call sites; reached through fsaos-gateway's allowlist and the regression harness."
+  },
+  {
+    "name": "translate-ebook",
+    "description": "Translates an entire ebook (title, TOC, chapters) into a target language and saves it as a new ebook project owned by the caller.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "bookId",
+        "targetLanguage"
+      ],
+      "properties": {
+        "bookId": {
+          "type": "string"
+        },
+        "targetLanguage": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "ExportOptions.tsx:339-392 - client first ensures the ebook is saved (handleSave() then re-query ebook_projects for bookId), then POSTs {bookId,targetLanguage} to translate-ebook; response {newBookId, translatedTitle} is used to navigate to /ebook-generator?project=newBookId.",
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "newBookId": "id of the new ebook_projects row",
+      "translatedTitle": "translated title"
+    },
+    "writes_table": "ebook_projects (insert)",
+    "output_kind": "record",
+    "notes": "Ownership checked explicitly, then a service-role client does the read. Sequential per-chapter LLM calls with a 100ms delay — long books risk function timeout with no resumability. Returns an id but not source_table."
+  },
+  {
+    "name": "translate-text",
+    "description": "Translates an arbitrary text string into a target language.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "text",
+        "targetLanguage"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "targetLanguage": {
+          "type": "string"
+        },
+        "sourceLanguage": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "translatedText": "translated string"
+    },
+    "writes_table": null,
+    "output_kind": "text",
+    "notes": "Clean single-purpose function; good declaration candidate as-is. CALLER FLOW: Transcription.tsx:234 - one call per translate action."
+  },
+  {
+    "name": "update-user-email",
+    "description": "Lets the authenticated user change their own account email and syncs it to profiles.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "email"
+      ],
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean"
+    },
+    "writes_table": "profiles",
+    "output_kind": "action",
+    "notes": "Sets email_confirm true immediately with no confirmation-email step. WEIRD: any Admin API failure is reported to the caller as 'email already in use', masking real errors — a bad error shape for an agent. CALLER FLOW: Profile.tsx:66 with {email}; self-service, applied immediately."
+  },
+  {
+    "name": "update-user-password",
+    "description": "Changes a user's password, allowed for the user themself or an admin.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (self, or has_role admin for other users)",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "userId",
+        "newPassword"
+      ],
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "newPassword": {
+          "type": "string"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "message": "confirmation"
+    },
+    "writes_table": null,
+    "output_kind": "action",
+    "notes": "appears unused — no src/ callers. verify_jwt=false with manual enforcement in the handler. CALLER FLOW: No client call site; distinct from admin-set-password. Dormant."
+  },
+  {
+    "name": "upscale-image",
+    "description": "Upscales an image 1x-4x using FAL SeedVR and returns the upscaled image URL.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "imageUrl"
+      ],
+      "properties": {
+        "imageUrl": {
+          "type": "string"
+        },
+        "upscaleFactor": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 4,
+          "default": 2
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "Creator.tsx: if the source is a local file the client first uploads to storage bucket 'user-uploads' (~line 1702) to obtain a public URL, then calls upscale-image {imageUrl,upscaleFactor} (line 1725); returned imageUrl is persisted to 'user-images' if base64 and inserted into user_images by saveOutputToLibrary.",
+    "server_execution": "sync",
+    "output_shape": {
+      "imageUrl": "upscaled image URL"
+    },
+    "writes_table": null,
+    "output_kind": "media",
+    "notes": "SSRF-guarded source fetch via isSafeFetchUrl. Polls FAL up to 120s. WEIRD: no tier gate and no usage logging, unlike every sibling image function."
+  },
+  {
+    "name": "vacuum-user-images",
+    "description": "Admin maintenance endpoint that runs VACUUM FULL on a whitelisted table to reclaim disk.",
+    "auth": "user-jwt",
+    "tier_gating": "specific-feature-flag (has_role admin)",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "table": {
+          "type": "string",
+          "enum": [
+            "public.user_images",
+            "public.user_images_base64_backup",
+            "public.coloring_book_projects",
+            "public.ebook_projects",
+            "public.chat_jobs",
+            "public.messages"
+          ],
+          "default": "public.user_images"
+        }
+      }
+    },
+    "caller_flow": "internal-only",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "table": "table vacuumed",
+      "elapsedMs": "duration",
+      "before": "size before",
+      "after": "size after"
+    },
+    "writes_table": null,
+    "output_kind": "record",
+    "notes": "Opens a raw Postgres connection (SUPABASE_DB_URL) and runs VACUUM FULL outside a transaction — takes an ACCESS EXCLUSIVE lock for the duration. appears unused from src/; manual ops tool. Recommend it is never agent-callable. CALLER FLOW: No client call site; admin-gated maintenance tool run out-of-band."
+  },
+  {
+    "name": "verify-reset-token",
+    "description": "Validates a legacy reset token and, if valid, sets the new password and marks the token used and the old_users row migrated.",
+    "auth": "public",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "token",
+        "newPassword"
+      ],
+      "properties": {
+        "token": {
+          "type": "string"
+        },
+        "newPassword": {
+          "type": "string",
+          "minLength": 8
+        }
+      }
+    },
+    "caller_flow": "multi-call",
+    "flow_detail": "Completing call of the reset flow: ResetPassword.tsx:152 / SetPassword.tsx:145 with {token,newPassword}, where token is the emailed reset_token query param produced by request-password-reset (or by an admin-triggered send).",
+    "server_execution": "sync",
+    "output_shape": {
+      "success": "boolean",
+      "message": "confirmation"
+    },
+    "writes_table": "password_reset_tokens; old_users; auth.users (password)",
+    "output_kind": "action",
+    "notes": "Public by design — the token is the credential. Uses profiles.email with a listUsers fallback. Never agent-callable."
+  },
+  {
+    "name": "voice-to-text",
+    "description": "Transcribes an audio clip to text via OpenAI Whisper.",
+    "auth": "user-jwt",
+    "tier_gating": "none",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "audio": {
+          "type": "string",
+          "description": "base64 audio"
+        },
+        "url": {
+          "type": "string",
+          "description": "alternative source URL"
+        }
+      }
+    },
+    "caller_flow": "single-call",
+    "flow_detail": null,
+    "server_execution": "sync",
+    "output_shape": {
+      "text": "transcribed text"
+    },
+    "writes_table": "ai_usage_logs",
+    "output_kind": "text",
+    "notes": "Always sends audio as audio/webm regardless of the real mime type. Overlaps heavily with transcribe-audio — two transcription endpoints with different inputs and no shared behaviour. CALLER FLOW: VoiceInput.tsx:101 - one call, returns transcribed text."
+  }
+]

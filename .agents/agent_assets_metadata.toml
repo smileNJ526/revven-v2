@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "vN5FSkdu0zDqH68h5Wzyk"
+uri = "file://docs/fsaos-plane-b-flow.svg"
+type = "image"
+title = "How FSAOS calls Revven — simple flow"
+
+[[outputs]]
+id = "wWSPDUPjRLqLUfw0BzikX"
+uri = "file://docs/fsaos-bridge-both-planes.svg"
+type = "image"
+title = "Revven ↔ FSAOS — both planes"

@@ -1,0 +1,1 @@
+UPDATE public.content_calendar_projects SET late_profile_id='69d269479eed3ed46a40fca9', auto_schedule_enabled=true, updated_at=now() WHERE id='53c27ab2-29a6-473d-9ef3-da307caeca77' AND user_id='a8d893c6-41d9-4d23-8614-295da9f96985';

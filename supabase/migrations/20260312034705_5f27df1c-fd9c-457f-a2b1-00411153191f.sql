@@ -1,0 +1,1 @@
+UPDATE public.user_images SET title = '[Clone] ' || title WHERE model_used = 'Nano Banana Pro' AND title NOT LIKE '%[Clone]%' AND prompt_used IS NOT NULL AND (prompt_used ILIKE '%ME_%' OR prompt_used ILIKE '%B_Manley%' OR prompt_used ILIKE '%Z_Clone%' OR prompt_used ILIKE '%Lori1%')

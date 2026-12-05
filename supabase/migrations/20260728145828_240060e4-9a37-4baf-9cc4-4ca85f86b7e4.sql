@@ -1,0 +1,1 @@
+SELECT cron.unschedule(12); SELECT cron.unschedule(13);

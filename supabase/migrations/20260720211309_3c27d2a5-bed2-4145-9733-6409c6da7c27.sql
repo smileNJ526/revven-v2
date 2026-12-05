@@ -1,0 +1,1 @@
+DELETE FROM public.fsaos_ingest_dlq WHERE payload IS NULL OR payload::text = 'null';

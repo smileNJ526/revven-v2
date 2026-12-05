@@ -1,0 +1,12 @@
+-- Create utility function to get primary key column(s) for any table
+create or replace function get_primary_key(table_name text)
+returns table(column_name text) language sql as $$
+  select kcu.column_name
+  from information_schema.table_constraints tc
+  join information_schema.key_column_usage kcu
+    on tc.constraint_name = kcu.constraint_name
+   and tc.table_schema = kcu.table_schema
+  where tc.constraint_type = 'PRIMARY KEY'
+    and tc.table_name = get_primary_key.table_name
+    and tc.table_schema = 'public';
+$$;

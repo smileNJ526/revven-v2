@@ -1,0 +1,259 @@
+/* v2 theme ("Gilded Night") — scoped to .v2-theme only.
+
+   Colour + type only. Every layout value (radius, spacing, shadow geometry)
+   and every helper rule below the token blocks is unchanged from the previous
+   theme, so no component markup needed to change.
+
+   Previous theme (Revven / tweakcn teal + Outfit) is backed up at
+   .backups/v2-theme.css.bak — restore that file to revert.
+
+   Palette: warm near-black surfaces, one gold accent.
+   Type: Playfair Display 400 for headings, Inter for all UI. */
+
+/* Fonts (Inter + Playfair Display) are loaded via @fontsource in src/main.tsx,
+   alongside the app's other faces. They are only *referenced* inside
+   .v2-theme, so v1 is unaffected. */
+
+/* ── Light: warm paper, same single metal ─────────────────────── */
+.v2-theme {
+    --background: 40 37.5% 96.9%;
+    --foreground: 40 13% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 40 13% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 40 13% 9%;
+    --primary: 40 66% 39.2%;
+    --primary-foreground: 40 37.5% 96.9%;
+    --secondary: 40 22% 92.5%;
+    --secondary-foreground: 40 13% 9%;
+    /* Consumed by the shared button.tsx default/secondary variants, which use
+       *-dark as the resting fill and brighten to *-light on hover. Defined
+       here or v2 buttons inherit v1's cyan/purple. */
+    --primary-dark: 40 66% 32%;
+    --secondary-dark: 40 22% 88%;
+    --muted: 40 20% 93.5%;
+    --muted-foreground: 40 9% 38%;
+    --accent: 40 45% 89%;
+    --accent-foreground: 40 66% 28%;
+    --destructive: 2 64.5% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 40 18% 87%;
+    --input: 40 15% 80%;
+    --ring: 40 66% 39.2%;
+    --chart-1: 40 66% 39.2%;
+    --chart-2: 40 80.6% 60%;
+    --chart-3: 2 64.5% 48%;
+    --chart-4: 152 32% 40%;
+    --chart-5: 40 9% 38%;
+    --radius: 0.75rem;
+    --sidebar: 40 28% 94.5%;
+    --sidebar-foreground: 40 12% 22%;
+    --sidebar-primary: 40 66% 39.2%;
+    --sidebar-primary-foreground: 40 37.5% 96.9%;
+    --sidebar-accent: 40 45% 89%;
+    --sidebar-accent-foreground: 40 66% 28%;
+    --sidebar-border: 40 18% 87%;
+    --sidebar-ring: 40 66% 39.2%;
+    --font-sans: Inter, system-ui, sans-serif;
+    --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif;
+    --font-mono: Geist Mono, ui-monospace, monospace;
+    --shadow-color: #2a1f0c;
+    --shadow-opacity: 0.10;
+    --shadow-blur: 3px;
+    --shadow-spread: 0px;
+    --shadow-offset-x: 0;
+    --shadow-offset-y: 1px;
+    --letter-spacing: 0em;
+    --spacing: 0.25rem;
+    --shadow-2xs: 0 1px 3px 0px hsl(38 40% 8% / 0.05);
+    --shadow-xs: 0 1px 3px 0px hsl(38 40% 8% / 0.05);
+    --shadow-sm: 0 1px 3px 0px hsl(38 40% 8% / 0.10), 0 1px 2px -1px hsl(38 40% 8% / 0.10);
+    --shadow: 0 1px 3px 0px hsl(38 40% 8% / 0.10), 0 1px 2px -1px hsl(38 40% 8% / 0.10);
+    --shadow-md: 0 1px 3px 0px hsl(38 40% 8% / 0.10), 0 2px 4px -1px hsl(38 40% 8% / 0.10);
+    --shadow-lg: 0 1px 3px 0px hsl(38 40% 8% / 0.10), 0 4px 6px -1px hsl(38 40% 8% / 0.10);
+    --shadow-xl: 0 1px 3px 0px hsl(38 40% 8% / 0.10), 0 8px 10px -1px hsl(38 40% 8% / 0.10);
+    --shadow-2xl: 0 1px 3px 0px hsl(38 40% 8% / 0.26);
+    --tracking-normal: 0em;
+    font-family: Inter, system-ui, sans-serif;
+    letter-spacing: var(--letter-spacing, 0em);
+}
+
+/* ── Dark: "Gilded Night" ─────────────────────────────────────── */
+.v2-theme.dark {
+    --background: 240 4.3% 2.7%;
+    --foreground: 43 26.9% 95.1%;
+    --card: 240 8.1% 7.3%;
+    --card-foreground: 43 26.9% 95.1%;
+    --popover: 240 8.1% 9.8%;
+    --popover-foreground: 43 26.9% 95.1%;
+    --primary: 39 66.7% 55.3%;
+    --primary-foreground: 38 73.3% 5.9%;
+    --secondary: 240 8.1% 9.8%;
+    --secondary-foreground: 43 26.9% 95.1%;
+    --primary-dark: 39 62% 47%;
+    --secondary-dark: 240 8% 7.5%;
+    --muted: 240 7.7% 12.7%;
+    /* Kept light enough that the app's existing text-muted-foreground/70 and
+       /60 treatments still clear WCAG AA on these near-black surfaces. */
+    --muted-foreground: 40 10% 68%;
+    --accent: 39 30% 12%;
+    --accent-foreground: 40 80.6% 69.6%;
+    --destructive: 2 64.5% 58%;
+    --destructive-foreground: 43 26.9% 95.1%;
+    --border: 240 7.7% 12.7%;
+    --input: 240 8.5% 18.4%;
+    --ring: 39 66.7% 55.3%;
+    --chart-1: 39 66.7% 55.3%;
+    --chart-2: 40 80.6% 69.6%;
+    --chart-3: 2 64.5% 58%;
+    --chart-4: 152 45% 48%;
+    --chart-5: 40 10% 68%;
+    --radius: 0.75rem;
+    --sidebar: 240 9.1% 4.3%;
+    --sidebar-foreground: 43 15% 72%;
+    --sidebar-primary: 39 66.7% 55.3%;
+    --sidebar-primary-foreground: 38 73.3% 5.9%;
+    --sidebar-accent: 39 30% 12%;
+    --sidebar-accent-foreground: 40 80.6% 69.6%;
+    --sidebar-border: 240 7.7% 12.7%;
+    --sidebar-ring: 39 66.7% 55.3%;
+    --font-sans: Inter, system-ui, sans-serif;
+    --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif;
+    --font-mono: Geist Mono, ui-monospace, monospace;
+    --shadow-color: #000000;
+    --shadow-opacity: 0.5;
+    --shadow-blur: 3px;
+    --shadow-spread: 0px;
+    --shadow-offset-x: 0;
+    --shadow-offset-y: 1px;
+    --letter-spacing: 0em;
+    --spacing: 0.25rem;
+    --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.30);
+    --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.30);
+    --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.50), 0 1px 2px -1px hsl(0 0% 0% / 0.50);
+    --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.50), 0 1px 2px -1px hsl(0 0% 0% / 0.50);
+    --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.50), 0 2px 4px -1px hsl(0 0% 0% / 0.50);
+    --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.50), 0 4px 6px -1px hsl(0 0% 0% / 0.50);
+    --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.50), 0 8px 10px -1px hsl(0 0% 0% / 0.50);
+    --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.70);
+}
+
+/* ── Type assignment ───────────────────────────────────────────
+   Headings take the Didone serif; controls stay in the sans. This is a
+   font-family swap only — no sizes, margins or positions are touched. */
+.v2-theme h1,
+.v2-theme h2,
+.v2-theme h3,
+.v2-theme .v2-display {
+    font-family: var(--font-serif);
+    font-weight: 400;
+}
+
+/* The serif is for nouns, never for actions. */
+.v2-theme button,
+.v2-theme input,
+.v2-theme textarea,
+.v2-theme select,
+.v2-theme label,
+.v2-theme [role="tab"],
+.v2-theme [role="menuitem"] {
+    font-family: var(--font-sans);
+}
+
+/* Gmail-style scrollbar: thin, transparent track, thumb only visible on hover */
+.v2-theme [data-sidebar="content"] {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--sidebar-foreground) / 0.35) transparent;
+}
+.v2-theme [data-sidebar="content"]::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.v2-theme [data-sidebar="content"]::-webkit-scrollbar-track {
+  background: transparent;
+}
+.v2-theme [data-sidebar="content"]::-webkit-scrollbar-thumb {
+  background: hsl(var(--sidebar-foreground) / 0.35);
+  border-radius: 9999px;
+  min-height: 40px;
+}
+.v2-theme [data-sidebar="content"]::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--sidebar-foreground) / 0.55);
+}
+.v2-theme [data-sidebar="content"]::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
+  width: 0;
+}
+
+/* Landing hero animations */
+@keyframes v2-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.v2-fade-up {
+  opacity: 0;
+  animation: v2-fade-up 0.7s ease-out forwards;
+}
+.v2-delay-1 { animation-delay: 0.1s; }
+.v2-delay-2 { animation-delay: 0.25s; }
+.v2-delay-3 { animation-delay: 0.4s; }
+.v2-delay-4 { animation-delay: 0.55s; }
+
+/* --- v1 tool utility-class adaptations, scoped to the v2 experience ---
+   Embedded v1 tools (e.g. Content Calendar) use these v1 helper classes, which
+   were authored for v1's dark gradient canvas (translucent white, neon glow).
+   Re-map them to v2 tokens so embedded tools read the scoped light/dark theme
+   instead of looking washed-out or off-brand. */
+.v2-theme .glass-card {
+  background-color: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.v2-theme .btn-glow {
+  background-image: none;
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  box-shadow: var(--shadow-xs);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.v2-theme .btn-glow:hover {
+  background-color: hsl(var(--primary) / 0.9);
+  box-shadow: var(--shadow-md);
+}
+.v2-theme .input-glow {
+  background-color: hsl(var(--background));
+  border: 1px solid hsl(var(--input));
+}
+.v2-theme .gradient-text {
+  background-image: linear-gradient(to right, hsl(var(--primary)), hsl(var(--chart-2)));
+}
+
+/* --- Neon leftovers baked into shared v1 primitives ---
+   A few src/components/ui primitives hardcode v1's electric-cyan / neon-purple
+   instead of reading tokens. Those files are shared with v1, so they are
+   neutralised here (scoped to .v2-theme) rather than edited — v1 keeps its
+   neon, v2 gets the metal. Colour only; no geometry is changed. */
+
+/* button.tsx default + secondary variants carry a fixed cyan / purple glow. */
+.v2-theme [class*="0_0_20px_rgba(0,240,255"],
+.v2-theme [class*="0_0_20px_rgba(184,55,255"] {
+  box-shadow: var(--shadow-xs);
+}
+
+/* select.tsx highlights the focused option with #00F0FF on #0A0E27. */
+.v2-theme [role="option"]:focus,
+.v2-theme [role="option"][data-highlighted] {
+  background-color: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}

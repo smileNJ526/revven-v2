@@ -1,0 +1,51 @@
+/* v2 "Revven" theme tokens — mirrors src/styles/v2-theme.css so the extracted
+   welcome page (and every variant in this group) renders with the app's real
+   colors, radius, and font. The sandbox's @theme inline maps
+   --color-*: hsl(var(--*)), so we only redefine the raw HSL fragments here.
+   This file loads after the sandbox base index.css, so these win by cascade. */
+
+:root {
+  --background: 210 22.1% 96.5%;
+  --foreground: 210 29.7% 14.5%;
+  --card: 0 0% 100%;
+  --card-foreground: 210 29.7% 14.5%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 210 29.7% 14.5%;
+  --primary: 186.5 83.1% 32.8%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 200 24.1% 90.2%;
+  --secondary-foreground: 210 29.7% 14.5%;
+  --muted: 206.7 25.7% 93.1%;
+  --muted-foreground: 206.9 13.8% 41.4%;
+  --accent: 187.8 41.9% 89.2%;
+  --accent-foreground: 186.8 79.8% 21.6%;
+  --destructive: 346.8 77.1% 49.8%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 205 20.7% 88.6%;
+  --input: 206.2 15.7% 80%;
+  --ring: 186.5 83.1% 32.8%;
+  --radius: 0.75rem;
+  --font-sans: Outfit, sans-serif;
+}
+
+.dark {
+  --background: 216 17.8% 11%;
+  --foreground: 214.3 14.9% 90.8%;
+  --card: 215 16.2% 14.5%;
+  --card-foreground: 214.3 14.9% 90.8%;
+  --popover: 215 16.2% 14.5%;
+  --popover-foreground: 214.3 14.9% 90.8%;
+  --primary: 186.1 62.2% 46.7%;
+  --primary-foreground: 214.3 18.9% 7.3%;
+  --secondary: 216 15.5% 19%;
+  --secondary-foreground: 214.3 14.9% 90.8%;
+  --muted: 216.9 15% 17.1%;
+  --muted-foreground: 213.3 9.2% 61.6%;
+  --accent: 190 33.4% 17.6%;
+  --accent-foreground: 187.2 63.3% 69%;
+  --destructive: 349.2 82.8% 65.9%;
+  --destructive-foreground: 214.3 18.9% 7.3%;
+  --border: 216 13.5% 21.8%;
+  --input: 215.3 12.1% 27.6%;
+  --ring: 186.1 62.2% 46.7%;
+}

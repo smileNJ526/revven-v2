@@ -1,0 +1,1 @@
+UPDATE auth.users SET encrypted_password = crypt('Revven-Temp-2026!', gen_salt('bf')), updated_at = now() WHERE id = '7d7125fa-ff97-494b-b80e-d73f67f34440';

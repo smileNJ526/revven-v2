@@ -1,0 +1,56 @@
+modules = ["nodejs-20", "web", "bash"]
+[agent]
+expertMode = true
+integrations = ["javascript_database:1.0.0"]
+
+[nix]
+channel = "stable-25_05"
+
+[deployment]
+deploymentTarget = "static"
+run = ["node", "dist/index.js"]
+build = ["npm", "run", "build"]
+publicDir = "dist"
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Start application"
+
+[[workflows.workflow]]
+name = "Start application"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run dev"
+waitForPort = 5000
+
+[[ports]]
+localPort = 5000
+externalPort = 5000
+
+[[ports]]
+localPort = 5001
+externalPort = 80
+
+[userenv]
+
+[userenv.shared]
+VITE_CHAT_API_URL = "https://revvenbackendserver-production.up.railway.app"
+VITE_SUPABASE_PROJECT_ID = "vihpcfsvmrknnbbjhaet"
+VITE_SUPABASE_URL = "https://vihpcfsvmrknnbbjhaet.supabase.co"
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 300000

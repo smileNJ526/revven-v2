@@ -1,0 +1,1 @@
+UPDATE public.fsaos_ingest_config SET value='https://fsaos-mcp-gw-rust.fly.dev/webhooks/d84701f3-7577-4bd2-a773-0b311890cb73' WHERE key='gateway_url';

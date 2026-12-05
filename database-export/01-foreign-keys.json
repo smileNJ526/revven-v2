@@ -1,0 +1,1332 @@
+[
+  {
+    "constraint": "activity_feed_user_id_fkey",
+    "source_table": "public.activity_feed",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "brand_voice_responses_brand_voice_id_fkey",
+    "source_table": "public.brand_voice_responses",
+    "source_column": "brand_voice_id",
+    "source_not_null": true,
+    "target_table": "public.brand_voices",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "brand_voices_user_id_fkey",
+    "source_table": "public.brand_voices",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "campaign_emails_campaign_id_fkey",
+    "source_table": "public.campaign_emails",
+    "source_column": "campaign_id",
+    "source_not_null": true,
+    "target_table": "public.campaigns",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "campaigns_kb_id_fkey",
+    "source_table": "public.campaigns",
+    "source_column": "kb_id",
+    "source_not_null": false,
+    "target_table": "public.knowledge_bases",
+    "target_column": "id",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "campaigns_user_id_fkey",
+    "source_table": "public.campaigns",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "campaigns_workspace_id_fkey",
+    "source_table": "public.campaigns",
+    "source_column": "workspace_id",
+    "source_not_null": false,
+    "target_table": "public.workspaces",
+    "target_column": "id",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "challenge_progress_challenge_id_fkey",
+    "source_table": "public.challenge_progress",
+    "source_column": "challenge_id",
+    "source_not_null": true,
+    "target_table": "public.challenges",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "challenge_progress_user_id_fkey",
+    "source_table": "public.challenge_progress",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "challenges_badge_id_fkey",
+    "source_table": "public.challenges",
+    "source_column": "badge_id",
+    "source_not_null": false,
+    "target_table": "public.badges",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "chat_jobs_conversation_id_fkey",
+    "source_table": "public.chat_jobs",
+    "source_column": "conversation_id",
+    "source_not_null": true,
+    "target_table": "public.conversations",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "fk_message",
+    "source_table": "public.chat_memory",
+    "source_column": "original_message_id",
+    "source_not_null": true,
+    "target_table": "public.messages",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "community_libraries_pack_id_fkey",
+    "source_table": "public.community_libraries",
+    "source_column": "pack_id",
+    "source_not_null": true,
+    "target_table": "public.image_packs",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "community_libraries_shared_by_fkey",
+    "source_table": "public.community_libraries",
+    "source_column": "shared_by",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "community_posts_user_id_fkey",
+    "source_table": "public.community_posts",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "competitor_email_analysis_email_id_fkey",
+    "source_table": "public.competitor_email_analysis",
+    "source_column": "email_id",
+    "source_not_null": true,
+    "target_table": "public.competitor_emails",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "competitor_emails_competitor_id_fkey",
+    "source_table": "public.competitor_emails",
+    "source_column": "competitor_id",
+    "source_not_null": true,
+    "target_table": "public.competitors",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "competitor_funnel_pages_competitor_id_fkey",
+    "source_table": "public.competitor_funnel_pages",
+    "source_column": "competitor_id",
+    "source_not_null": true,
+    "target_table": "public.competitors",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "competitor_optin_page_analysis_competitor_id_fkey",
+    "source_table": "public.competitor_optin_page_analysis",
+    "source_column": "competitor_id",
+    "source_not_null": true,
+    "target_table": "public.competitors",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "competitors_user_id_fkey",
+    "source_table": "public.competitors",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "direct_messages_conversation_id_fkey",
+    "source_table": "public.direct_messages",
+    "source_column": "conversation_id",
+    "source_not_null": true,
+    "target_table": "public.dm_conversations",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "direct_messages_sender_id_fkey",
+    "source_table": "public.direct_messages",
+    "source_column": "sender_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "dm_conversations_participant_1_fkey",
+    "source_table": "public.dm_conversations",
+    "source_column": "participant_1",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "dm_conversations_participant_2_fkey",
+    "source_table": "public.dm_conversations",
+    "source_column": "participant_2",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "ebook_projects_user_id_fkey",
+    "source_table": "public.ebook_projects",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "ebook_projects_workspace_id_fkey",
+    "source_table": "public.ebook_projects",
+    "source_column": "workspace_id",
+    "source_not_null": false,
+    "target_table": "public.workspaces",
+    "target_column": "id",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "email_comparisons_my_email_id_fkey",
+    "source_table": "public.email_comparisons",
+    "source_column": "my_email_id",
+    "source_not_null": true,
+    "target_table": "public.my_emails",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "email_projects_brand_voice_id_fkey",
+    "source_table": "public.email_projects",
+    "source_column": "brand_voice_id",
+    "source_not_null": false,
+    "target_table": "public.brand_voices",
+    "target_column": "id",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "email_projects_kb_id_fkey",
+    "source_table": "public.email_projects",
+    "source_column": "kb_id",
+    "source_not_null": false,
+    "target_table": "public.knowledge_bases",
+    "target_column": "id",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "email_projects_user_id_fkey",
+    "source_table": "public.email_projects",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "email_sequences_user_id_fkey",
+    "source_table": "public.email_sequences",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "email_sequences_workspace_id_fkey",
+    "source_table": "public.email_sequences",
+    "source_column": "workspace_id",
+    "source_not_null": false,
+    "target_table": "public.workspaces",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "form_submissions_landing_page_id_fkey",
+    "source_table": "public.form_submissions",
+    "source_column": "landing_page_id",
+    "source_not_null": true,
+    "target_table": "public.landing_page_projects",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "form_submissions_lead_magnet_id_fkey",
+    "source_table": "public.form_submissions",
+    "source_column": "lead_magnet_id",
+    "source_not_null": false,
+    "target_table": "public.lead_magnet_projects",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "form_submissions_sequence_id_fkey",
+    "source_table": "public.form_submissions",
+    "source_column": "sequence_id",
+    "source_not_null": false,
+    "target_table": "public.email_sequences",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "forum_replies_parent_reply_id_fkey",
+    "source_table": "public.forum_replies",
+    "source_column": "parent_reply_id",
+    "source_not_null": false,
+    "target_table": "public.forum_replies",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "forum_replies_thread_id_fkey",
+    "source_table": "public.forum_replies",
+    "source_column": "thread_id",
+    "source_not_null": true,
+    "target_table": "public.forum_threads",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "forum_replies_user_id_fkey",
+    "source_table": "public.forum_replies",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "forum_threads_category_id_fkey",
+    "source_table": "public.forum_threads",
+    "source_column": "category_id",
+    "source_not_null": true,
+    "target_table": "public.forum_categories",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "forum_threads_last_reply_by_fkey",
+    "source_table": "public.forum_threads",
+    "source_column": "last_reply_by",
+    "source_not_null": false,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "forum_threads_user_id_fkey",
+    "source_table": "public.forum_threads",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "forum_votes_reply_id_fkey",
+    "source_table": "public.forum_votes",
+    "source_column": "reply_id",
+    "source_not_null": false,
+    "target_table": "public.forum_replies",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "forum_votes_thread_id_fkey",
+    "source_table": "public.forum_votes",
+    "source_column": "thread_id",
+    "source_not_null": false,
+    "target_table": "public.forum_threads",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "forum_votes_user_id_fkey",
+    "source_table": "public.forum_votes",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "funnel_blueprint_sections_project_id_fkey",
+    "source_table": "public.funnel_blueprint_sections",
+    "source_column": "project_id",
+    "source_not_null": true,
+    "target_table": "public.funnel_blueprint_projects",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "ghl_sync_logs_calendar_id_fkey",
+    "source_table": "public.ghl_sync_logs",
+    "source_column": "calendar_id",
+    "source_not_null": false,
+    "target_table": "public.content_calendars",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "ghl_sync_logs_user_id_fkey",
+    "source_table": "public.ghl_sync_logs",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "hire_postings_user_id_fkey",
+    "source_table": "public.hire_postings",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "image_packs_user_id_fkey",
+    "source_table": "public.image_packs",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "image_tags_image_id_fkey",
+    "source_table": "public.image_tags",
+    "source_column": "image_id",
+    "source_not_null": true,
+    "target_table": "public.user_images",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "improvement_tracking_user_id_fkey",
+    "source_table": "public.improvement_tracking",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "invite_code_usage_invite_code_id_fkey",
+    "source_table": "public.invite_code_usage",
+    "source_column": "invite_code_id",
+    "source_not_null": true,
+    "target_table": "public.invite_codes",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "invite_code_usage_user_id_fkey",
+    "source_table": "public.invite_code_usage",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "invite_codes_created_by_fkey",
+    "source_table": "public.invite_codes",
+    "source_column": "created_by",
+    "source_not_null": false,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "invite_codes_used_by_fkey",
+    "source_table": "public.invite_codes",
+    "source_column": "used_by",
+    "source_not_null": false,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "invite_requests_resolved_by_fkey",
+    "source_table": "public.invite_requests",
+    "source_column": "resolved_by",
+    "source_not_null": false,
+    "target_table": "public.profiles",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "invite_requests_user_id_fkey",
+    "source_table": "public.invite_requests",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "public.profiles",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "knowledge_base_chunks_document_id_fkey",
+    "source_table": "public.knowledge_base_chunks",
+    "source_column": "document_id",
+    "source_not_null": true,
+    "target_table": "public.knowledge_base_documents",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "knowledge_base_chunks_kb_id_fkey",
+    "source_table": "public.knowledge_base_chunks",
+    "source_column": "kb_id",
+    "source_not_null": true,
+    "target_table": "public.knowledge_bases",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "knowledge_base_documents_kb_id_fkey",
+    "source_table": "public.knowledge_base_documents",
+    "source_column": "kb_id",
+    "source_not_null": true,
+    "target_table": "public.knowledge_bases",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "knowledge_bases_brand_voice_id_fkey",
+    "source_table": "public.knowledge_bases",
+    "source_column": "brand_voice_id",
+    "source_not_null": false,
+    "target_table": "public.brand_voices",
+    "target_column": "id",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "knowledge_bases_user_id_fkey",
+    "source_table": "public.knowledge_bases",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "knowledge_bases_workspace_id_fkey",
+    "source_table": "public.knowledge_bases",
+    "source_column": "workspace_id",
+    "source_not_null": false,
+    "target_table": "public.workspaces",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "landing_page_analysis_email_id_fkey",
+    "source_table": "public.landing_page_analysis",
+    "source_column": "email_id",
+    "source_not_null": true,
+    "target_table": "public.competitor_emails",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "landing_page_domains_landing_page_id_fkey",
+    "source_table": "public.landing_page_domains",
+    "source_column": "landing_page_id",
+    "source_not_null": false,
+    "target_table": "public.landing_page_projects",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "landing_page_domains_user_id_fkey",
+    "source_table": "public.landing_page_domains",
+    "source_column": "user_id",
+    "source_not_null": false,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "landing_page_projects_email_sequence_id_fkey",
+    "source_table": "public.landing_page_projects",
+    "source_column": "email_sequence_id",
+    "source_not_null": false,
+    "target_table": "public.email_sequences",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "landing_page_projects_lead_magnet_id_fkey",
+    "source_table": "public.landing_page_projects",
+    "source_column": "lead_magnet_id",
+    "source_not_null": false,
+    "target_table": "public.lead_magnet_projects",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "landing_page_projects_user_id_fkey",
+    "source_table": "public.landing_page_projects",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "lead_magnet_projects_email_sequence_id_fkey",
+    "source_table": "public.lead_magnet_projects",
+    "source_column": "email_sequence_id",
+    "source_not_null": false,
+    "target_table": "public.email_sequences",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "lead_magnet_projects_landing_page_id_fkey",
+    "source_table": "public.lead_magnet_projects",
+    "source_column": "landing_page_id",
+    "source_not_null": false,
+    "target_table": "public.landing_page_projects",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "lead_magnet_projects_user_id_fkey",
+    "source_table": "public.lead_magnet_projects",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "lead_magnet_projects_workspace_id_fkey",
+    "source_table": "public.lead_magnet_projects",
+    "source_column": "workspace_id",
+    "source_not_null": false,
+    "target_table": "public.workspaces",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "messages_conversation_id_fkey",
+    "source_table": "public.messages",
+    "source_column": "conversation_id",
+    "source_not_null": true,
+    "target_table": "public.conversations",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "morph_styles_created_by_fkey",
+    "source_table": "public.morph_styles",
+    "source_column": "created_by",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "my_email_analysis_my_email_id_fkey",
+    "source_table": "public.my_email_analysis",
+    "source_column": "my_email_id",
+    "source_not_null": true,
+    "target_table": "public.my_emails",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "my_emails_user_id_fkey",
+    "source_table": "public.my_emails",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "newsletter_projects_kb_id_fkey",
+    "source_table": "public.newsletter_projects",
+    "source_column": "kb_id",
+    "source_not_null": false,
+    "target_table": "public.knowledge_bases",
+    "target_column": "id",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "offer_emails_email_id_fkey",
+    "source_table": "public.offer_emails",
+    "source_column": "email_id",
+    "source_not_null": true,
+    "target_table": "public.competitor_emails",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "offer_emails_offer_id_fkey",
+    "source_table": "public.offer_emails",
+    "source_column": "offer_id",
+    "source_not_null": true,
+    "target_table": "public.offers",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "offers_competitor_id_fkey",
+    "source_table": "public.offers",
+    "source_column": "competitor_id",
+    "source_not_null": true,
+    "target_table": "public.competitors",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "pack_items_image_id_fkey",
+    "source_table": "public.pack_items",
+    "source_column": "image_id",
+    "source_not_null": true,
+    "target_table": "public.user_images",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "pack_items_pack_id_fkey",
+    "source_table": "public.pack_items",
+    "source_column": "pack_id",
+    "source_not_null": true,
+    "target_table": "public.image_packs",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "persona_projects_user_id_fkey",
+    "source_table": "public.persona_projects",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "post_comments_parent_comment_id_fkey",
+    "source_table": "public.post_comments",
+    "source_column": "parent_comment_id",
+    "source_not_null": false,
+    "target_table": "public.post_comments",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "post_comments_post_id_fkey",
+    "source_table": "public.post_comments",
+    "source_column": "post_id",
+    "source_not_null": true,
+    "target_table": "public.community_posts",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "post_comments_user_id_fkey",
+    "source_table": "public.post_comments",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "post_reactions_post_id_fkey",
+    "source_table": "public.post_reactions",
+    "source_column": "post_id",
+    "source_not_null": true,
+    "target_table": "public.community_posts",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "post_reactions_user_id_fkey",
+    "source_table": "public.post_reactions",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "prompt_comments_parent_comment_id_fkey",
+    "source_table": "public.prompt_comments",
+    "source_column": "parent_comment_id",
+    "source_not_null": false,
+    "target_table": "public.prompt_comments",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "prompt_comments_prompt_id_fkey",
+    "source_table": "public.prompt_comments",
+    "source_column": "prompt_id",
+    "source_not_null": true,
+    "target_table": "public.prompts",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "prompt_comments_user_id_fkey",
+    "source_table": "public.prompt_comments",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "prompt_ratings_prompt_id_fkey",
+    "source_table": "public.prompt_ratings",
+    "source_column": "prompt_id",
+    "source_not_null": true,
+    "target_table": "public.prompts",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "prompts_user_id_fkey",
+    "source_table": "public.prompts",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "public.profiles",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "prompts_workspace_id_fkey",
+    "source_table": "public.prompts",
+    "source_column": "workspace_id",
+    "source_not_null": false,
+    "target_table": "public.workspaces",
+    "target_column": "id",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "recommendations_given_competitor_example_email_id_fkey",
+    "source_table": "public.recommendations_given",
+    "source_column": "competitor_example_email_id",
+    "source_not_null": false,
+    "target_table": "public.competitor_emails",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "recommendations_given_my_email_id_fkey",
+    "source_table": "public.recommendations_given",
+    "source_column": "my_email_id",
+    "source_not_null": true,
+    "target_table": "public.my_emails",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "remembered_messages_message_id_fkey",
+    "source_table": "public.remembered_messages",
+    "source_column": "message_id",
+    "source_not_null": true,
+    "target_table": "public.messages",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "sequence_emails_email_project_id_fkey",
+    "source_table": "public.sequence_emails",
+    "source_column": "email_project_id",
+    "source_not_null": false,
+    "target_table": "public.email_projects",
+    "target_column": "id",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "sequence_emails_sequence_id_fkey",
+    "source_table": "public.sequence_emails",
+    "source_column": "sequence_id",
+    "source_not_null": true,
+    "target_table": "public.email_sequences",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "suggestion_comments_suggestion_id_fkey",
+    "source_table": "public.suggestion_comments",
+    "source_column": "suggestion_id",
+    "source_not_null": true,
+    "target_table": "public.suggestions",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "suggestion_comments_user_id_fkey",
+    "source_table": "public.suggestion_comments",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "suggestions_reviewed_by_fkey",
+    "source_table": "public.suggestions",
+    "source_column": "reviewed_by",
+    "source_not_null": false,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "suggestions_user_id_fkey",
+    "source_table": "public.suggestions",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "tool_conversations_tool_id_fkey",
+    "source_table": "public.tool_conversations",
+    "source_column": "tool_id",
+    "source_not_null": true,
+    "target_table": "public.tools",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "tool_messages_conversation_id_fkey",
+    "source_table": "public.tool_messages",
+    "source_column": "conversation_id",
+    "source_not_null": true,
+    "target_table": "public.tool_conversations",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "tools_created_by_fkey",
+    "source_table": "public.tools",
+    "source_column": "created_by",
+    "source_not_null": false,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "top_prompts_created_by_admin_id_fkey",
+    "source_table": "public.top_prompts",
+    "source_column": "created_by_admin_id",
+    "source_not_null": false,
+    "target_table": "public.profiles",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "trained_loras_user_id_fkey",
+    "source_table": "public.trained_loras",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "trained_loras_workspace_id_fkey",
+    "source_table": "public.trained_loras",
+    "source_column": "workspace_id",
+    "source_not_null": false,
+    "target_table": "public.workspaces",
+    "target_column": "id",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "usage_logs_user_id_fkey",
+    "source_table": "public.usage_logs",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_badges_badge_id_fkey",
+    "source_table": "public.user_badges",
+    "source_column": "badge_id",
+    "source_not_null": true,
+    "target_table": "public.badges",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_badges_user_id_fkey",
+    "source_table": "public.user_badges",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_comparison_settings_user_id_fkey",
+    "source_table": "public.user_comparison_settings",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_connected_accounts_user_id_fkey",
+    "source_table": "public.user_connected_accounts",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_follows_follower_id_fkey",
+    "source_table": "public.user_follows",
+    "source_column": "follower_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_follows_following_id_fkey",
+    "source_table": "public.user_follows",
+    "source_column": "following_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_goals_user_id_fkey",
+    "source_table": "public.user_goals",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_images_user_id_fkey",
+    "source_table": "public.user_images",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_images_workspace_id_fkey",
+    "source_table": "public.user_images",
+    "source_column": "workspace_id",
+    "source_not_null": false,
+    "target_table": "public.workspaces",
+    "target_column": "id",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_integrations_user_id_fkey",
+    "source_table": "public.user_integrations",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "NO ACTION",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_late_profiles_user_id_fkey",
+    "source_table": "public.user_late_profiles",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_roles_user_id_fkey",
+    "source_table": "public.user_roles",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_streaks_user_id_fkey",
+    "source_table": "public.user_streaks",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_video_plans_user_id_fkey",
+    "source_table": "public.user_video_plans",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "public.profiles",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "user_xp_user_id_fkey",
+    "source_table": "public.user_xp",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "workspace_invites_invited_by_fkey",
+    "source_table": "public.workspace_invites",
+    "source_column": "invited_by",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "workspace_invites_workspace_id_fkey",
+    "source_table": "public.workspace_invites",
+    "source_column": "workspace_id",
+    "source_not_null": true,
+    "target_table": "public.workspaces",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "workspace_members_user_id_fkey",
+    "source_table": "public.workspace_members",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "workspace_members_workspace_id_fkey",
+    "source_table": "public.workspace_members",
+    "source_column": "workspace_id",
+    "source_not_null": true,
+    "target_table": "public.workspaces",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "workspaces_owner_id_fkey",
+    "source_table": "public.workspaces",
+    "source_column": "owner_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "xp_transactions_user_id_fkey",
+    "source_table": "public.xp_transactions",
+    "source_column": "user_id",
+    "source_not_null": true,
+    "target_table": "auth.users",
+    "target_column": "id",
+    "on_delete": "CASCADE",
+    "on_update": "NO ACTION"
+  },
+  {
+    "constraint": "youtube_script_projects_brand_voice_id_fkey",
+    "source_table": "public.youtube_script_projects",
+    "source_column": "brand_voice_id",
+    "source_not_null": false,
+    "target_table": "public.brand_voices",
+    "target_column": "id",
+    "on_delete": "SET NULL",
+    "on_update": "NO ACTION"
+  }
+]

@@ -1,0 +1,1143 @@
+[
+  {
+    "Title": "V2 Header (Top Bar)",
+    "Description": "Improve the top header bar and everything in it: layout, mobile menu button, global search field, notification bell + dropdown, theme toggle, and avatar profile dropdown (Profile, Knowledge Bases, Invites, Suggestion Box, Admin Panel — items vary by role). Where to find: Top header bar, visible on every page after login.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "urgent",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Sidebar & Navigation",
+    "Description": "Improve the left sidebar: logo, main nav links (Chat, Prompter, Creator, Tools, Tools Guide, Library, Revven Community — tier-gated: Base users only see Prompter + Library), quick links, mobile drawer, AND the community mode: entering Revven Community swaps the sidebar to Hub/Showcase/Forums/Feed/Challenges/Badges/My Progress with a Back to Main button. Where to find: Left sidebar, visible on every page after login.",
+    "Assignee": "Ditzler",
+    "Complexity": "L",
+    "Priority": "urgent",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Landing Page",
+    "Description": "Improve the public landing page including its top navigation bar and footer. Where to find: Homepage (/), logged out.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Beta Signup Page — CONFIRM IF STILL NEEDED",
+    "Description": "The /beta page is not linked from anywhere in the app; last recorded usage was ~2 months ago (May 2026). Confirm whether it is still needed before improving. If kept: improve the beta signup page. If not: remove the page and route. Where to find: /beta (direct link only).",
+    "Assignee": "Ditzler",
+    "Complexity": "XS",
+    "Priority": "low",
+    "Deliverables": [
+      "CONFIRM: keep or remove this page",
+      "If kept: UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "If kept: Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "If kept: Maintain existing functionality",
+      "If kept: Apply v2 theme (colors, fonts, components)",
+      "If kept: Mobile responsive",
+      "If kept: Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Pro Plan Page",
+    "Description": "Improve the Pro plan marketing page. Where to find: /pro (public link).",
+    "Assignee": "Ditzler",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Infinity Plan Page",
+    "Description": "Improve the Infinity plan marketing page. Where to find: /infinity (public link).",
+    "Assignee": "Ditzler",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Privacy Policy Page",
+    "Description": "Improve the privacy policy page. Where to find: Landing page footer > Privacy (/privacy).",
+    "Assignee": "Ditzler",
+    "Complexity": "XS",
+    "Priority": "low",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Auth & Onboarding Flow",
+    "Description": "Improve the auth flow: login/signup modal, password reset pages, OAuth success screen, and the post-signup welcome page. Where to find: Landing page > Login/Sign up button; email links (/reset-password, /reset); shown after login (/oauth-success, /welcome).",
+    "Assignee": "Ditzler",
+    "Complexity": "L",
+    "Priority": "urgent",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Prompter (Dashboard)",
+    "Description": "Improve the main prompt transformation page. Where to find: Sidebar > Prompter.",
+    "Assignee": "Ditzler",
+    "Complexity": "L",
+    "Priority": "urgent",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 AI Chat",
+    "Description": "Improve the AI Chat experience: fullscreen layout, conversation history panel, message bubbles (streaming, markdown, code blocks, copy/export), input box (attachments, image upload, voice input), and settings modal. Where to find: Sidebar > Chat.",
+    "Assignee": "Ditzler",
+    "Complexity": "XL",
+    "Priority": "urgent",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Prometheus Chat",
+    "Description": "Improve the Prometheus fullscreen chat experience. Where to find: /prometheus (direct link).",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Prompt Library",
+    "Description": "Improve the shared prompt library with browsing, filtering, and search. Where to find: Sidebar > Library.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 My Prompts",
+    "Description": "Improve the user's saved prompts page. Where to find: Sidebar > Library > My Prompts (/my-prompts).",
+    "Assignee": "Ditzler",
+    "Complexity": "S",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 My Library (Generated Content)",
+    "Description": "Improve the generated content library — tabs for images, videos, ebooks, VSLs. Where to find: /my-library (linked from Creator and tools after generating).",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Creator — Image Tab",
+    "Description": "Improve the Image generation tab: prompt input, settings, aspect ratios, results grid. Where to find: Sidebar > Creator > Image tab.",
+    "Assignee": "Ditzler",
+    "Complexity": "L",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Creator — Video Tab",
+    "Description": "Improve the Video tab: multi-model selector (Veo, Kling, Wan, Seedance, Pixverse, Ray2, Hailuo, Pika, etc.), durations, aspect ratios, results playback. Where to find: Sidebar > Creator > Video tab.",
+    "Assignee": "Ditzler",
+    "Complexity": "XL",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Creator — Avatar Tab",
+    "Description": "Improve the Avatar generation tab, including voice selection. Where to find: Sidebar > Creator > Avatar tab.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Creator — Upscale Tab",
+    "Description": "Improve the image Upscale tab, including before/after comparison. Where to find: Sidebar > Creator > Upscale tab.",
+    "Assignee": "Ditzler",
+    "Complexity": "S",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Creator — Edit Tab",
+    "Description": "Improve the image Edit tab (edit prompt + source image). Where to find: Sidebar > Creator > Edit tab.",
+    "Assignee": "Ditzler",
+    "Complexity": "S",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Creator — Clones Tab & Clones Page",
+    "Description": "Improve the Clones tab (tier-gated) and the standalone clones management page it links to, including clone training/management. Where to find: Sidebar > Creator > Clones tab, and /clones.",
+    "Assignee": "Ditzler",
+    "Complexity": "L",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Tools Catalog",
+    "Description": "Improve the tools list page (dynamic tool cards from the database, with tier-lock states). Where to find: Sidebar > Tools.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Generic Tool Template",
+    "Description": "Improve the shared template used by all database-driven tools (input form + results layout). Where to find: Sidebar > Tools > any tool card without a dedicated page.",
+    "Assignee": "Ditzler",
+    "Complexity": "L",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Tools Guide",
+    "Description": "Improve the Tools Guide chat assistant. Where to find: Sidebar > Tools Guide.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Newsletter Generator",
+    "Description": "Improve the Newsletter Generator tool. Where to find: Sidebar > Tools > Newsletter Generator.",
+    "Assignee": "Redoan",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Email Generator",
+    "Description": "Improve the Email Generator tool. Where to find: Sidebar > Tools > Email Generator.",
+    "Assignee": "Redoan",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Persona Generator",
+    "Description": "Improve the Persona Generator tool. Where to find: Sidebar > Tools > Persona Generator.",
+    "Assignee": "Redoan",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 VSL Generator",
+    "Description": "Improve the VSL Generator tool. Where to find: Sidebar > Tools > VSL Generator.",
+    "Assignee": "Redoan",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Transcription Tool",
+    "Description": "Improve the Transcription tool (upload + transcript output). Where to find: Sidebar > Tools > Transcription.",
+    "Assignee": "Redoan",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Web Scraper",
+    "Description": "Improve the Web Scraper tool. Where to find: Sidebar > Tools > Web Scraper.",
+    "Assignee": "Redoan",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Funnel Blueprint",
+    "Description": "Improve the Funnel Blueprint creator tool. Where to find: Sidebar > Tools > Funnel Blueprint.",
+    "Assignee": "Redoan",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 News-Jacking YouTube",
+    "Description": "Improve the News-Jacking YouTube tool. Where to find: Sidebar > Tools > News-Jacking YouTube.",
+    "Assignee": "Redoan",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Hooks On Tap",
+    "Description": "Improve the Hooks On Tap tool. Where to find: Sidebar > Tools > Hooks On Tap.",
+    "Assignee": "Redoan",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Perfect Hire",
+    "Description": "Improve the Perfect Hire flow: main tool, saved candidates list, and results view. Where to find: Sidebar > Tools > Perfect Hire (+ Saved, + open a result).",
+    "Assignee": "Redoan",
+    "Complexity": "L",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Logo Generator",
+    "Description": "Improve the Logo Generator tool. Where to find: Sidebar > Tools > Logo Generator.",
+    "Assignee": "Redoan",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Vector Generator",
+    "Description": "Improve the Vector Generator tool. Where to find: Sidebar > Tools > Vector Generator.",
+    "Assignee": "Redoan",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Brand Kit",
+    "Description": "Improve the Brand Kit tool. Where to find: Sidebar > Tools > Brand Kit.",
+    "Assignee": "Redoan",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Gamma (Presentations)",
+    "Description": "Improve the Gamma presentations tool. Where to find: Sidebar > Tools > Gamma.",
+    "Assignee": "Redoan",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Infographic Generator",
+    "Description": "Improve the Infographic Generator. Where to find: Sidebar > Tools > Infographic Generator.",
+    "Assignee": "Redoan",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Morph Me",
+    "Description": "Improve the Morph Me tool. Where to find: Sidebar > Tools > Morph Me.",
+    "Assignee": "Redoan",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Avatar Video Generator",
+    "Description": "Improve the Avatar Video Generator. Where to find: Sidebar > Tools > Avatar Video.",
+    "Assignee": "Redoan",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Suno Studio",
+    "Description": "Improve the Suno Studio music generation page, including audio playback. Where to find: Sidebar > Tools > Suno Studio.",
+    "Assignee": "Redoan",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Ebook Generator",
+    "Description": "Improve the Ebook Generator. Where to find: Sidebar > Tools > Ebook Generator.",
+    "Assignee": "Redoan",
+    "Complexity": "L",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Book Cover Generator",
+    "Description": "Improve the Book Cover Generator. Where to find: Sidebar > Tools > Book Cover Generator.",
+    "Assignee": "Redoan",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Coloring Book Generator",
+    "Description": "Improve the Coloring Book Generator. Where to find: Sidebar > Tools > Coloring Book Generator.",
+    "Assignee": "Redoan",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Landing Page Studio",
+    "Description": "Improve the Landing Page Studio. Where to find: Sidebar > Tools > Landing Page Studio.",
+    "Assignee": "Redoan",
+    "Complexity": "L",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Content Calendar",
+    "Description": "Improve the Content Calendar, including the calendar view. Where to find: Sidebar > Tools > Content Calendar.",
+    "Assignee": "Redoan",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 App Designer",
+    "Description": "Improve the App Designer. Where to find: Sidebar > Tools > App Designer.",
+    "Assignee": "Redoan",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Lead Magnet Generator",
+    "Description": "Improve the Lead Magnet Generator. Where to find: Sidebar > Tools > Lead Magnet Generator.",
+    "Assignee": "Redoan",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Brand Voice Selection",
+    "Description": "Improve the brand voice selection page. Where to find: Prompted when a tool needs a brand voice, or /brand-voice-selection.",
+    "Assignee": "Ditzler",
+    "Complexity": "S",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Brand Voice Creator",
+    "Description": "Improve the multi-step brand voice creator (100+ question interview flow, with versioning). Where to find: Brand Voice Selection > Create New Voice.",
+    "Assignee": "Ditzler",
+    "Complexity": "XL",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Competitor Intelligence Overview",
+    "Description": "Improve the competitor intelligence dashboard. Where to find: Sidebar > Tools > Competitor Intelligence.",
+    "Assignee": "Redoan",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Competitors (List & Profile)",
+    "Description": "Improve the competitors list and the individual competitor profile view it opens. Where to find: Sidebar > Tools > Competitor Intelligence > Competitors > click a competitor.",
+    "Assignee": "Redoan",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Email Tracking (My Emails & Detail)",
+    "Description": "Improve the email tracking flow: My Emails page, its first-time setup flow, and the tracked email detail view. Where to find: Sidebar > Tools > Competitor Intelligence > My Emails (+ Setup, + click a tracked email).",
+    "Assignee": "Redoan",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Workspaces",
+    "Description": "Improve the workspaces page (currently hidden from menus). Where to find: /workspaces (direct link; workspace selector appears in some tools).",
+    "Assignee": "Ditzler",
+    "Complexity": "S",
+    "Priority": "low",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Knowledge Bases",
+    "Description": "Improve the knowledge bases page with document upload. Where to find: Header > Avatar > Knowledge Bases.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Community Hub",
+    "Description": "Improve the community hub landing page. Where to find: Sidebar > Revven Community > Hub.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Community Showcase",
+    "Description": "Improve the community showcase (posts, create post). Where to find: Sidebar > Revven Community > Showcase.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Forums",
+    "Description": "Improve the forums flow: category list, thread list within a category (incl. new thread form), and thread view with replies. Where to find: Sidebar > Revven Community > Forums (+ click a category, + click a thread).",
+    "Assignee": "Ditzler",
+    "Complexity": "L",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Community Feed",
+    "Description": "Improve the community activity feed. Where to find: Sidebar > Revven Community > Feed.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Messages (DMs)",
+    "Description": "Improve direct messages: conversation list, thread view, start conversation modal. Where to find: Revven Community > Messages (/messages).",
+    "Assignee": "Ditzler",
+    "Complexity": "L",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Challenges",
+    "Description": "Improve the community challenges page. Where to find: Sidebar > Revven Community > Challenges.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Badges",
+    "Description": "Improve the badges page (badge cards, showcase, unlock animation). Where to find: Sidebar > Revven Community > Badges.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 My Progress (Rank)",
+    "Description": "Improve the rank/XP progress page. Where to find: Sidebar > Revven Community > My Progress.",
+    "Assignee": "Ditzler",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Member Profile",
+    "Description": "Improve the public member profile (profile card, follow button). Where to find: Revven Community > click any member's name/avatar.",
+    "Assignee": "Ditzler",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Leaderboard",
+    "Description": "Improve the leaderboard (community + prompt master rankings). Where to find: Revven Community > Leaderboard (/leaderboard).",
+    "Assignee": "Ditzler",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Profile & Settings",
+    "Description": "Improve the user profile/settings page. Where to find: Header > Avatar > Profile.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "high",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Invites",
+    "Description": "Improve the referral invites page. Where to find: Header > Avatar > Invites.",
+    "Assignee": "Ditzler",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Suggestion Box",
+    "Description": "Improve the suggestions/feedback page (suggestions, comments, ratings). Where to find: Header > Avatar > Suggestion Box.",
+    "Assignee": "Ditzler",
+    "Complexity": "S",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Public Share Pages",
+    "Description": "Improve all five public no-login share pages using one consistent design: shared prompt, shared ebook, shared photo, shared video, and shared VSL. Where to find: Open any share link (/share/..., /shared-book/..., /shared-photo/..., /shared-video/..., /vsl/...).",
+    "Assignee": "Redoan",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Admin Panel",
+    "Description": "Improve the admin panel, including the challenges manager. Admin-only. Where to find: Header > Avatar > Admin Panel.",
+    "Assignee": "Ditzler",
+    "Complexity": "L",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Admin Usage Analytics",
+    "Description": "Improve the usage analytics dashboard (charts + data tables). Admin-only. Where to find: Header > Avatar > Admin Panel > Usage Analytics.",
+    "Assignee": "Ditzler",
+    "Complexity": "L",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 404 & Misc Pages",
+    "Description": "Improve the 404 Not Found page; evaluate whether the FSAOS demo flows are kept or dropped in v2. Where to find: any invalid URL; /fsaos-migration-demo and /fsaos-flow-b (direct links only).",
+    "Assignee": "Ditzler",
+    "Complexity": "XS",
+    "Priority": "low",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Toast / Notification System",
+    "Description": "Unify the two coexisting toast systems into one v2-styled system (including XP gain toasts). Where to find: Pop-up messages after actions anywhere in the app (save, generate, errors).",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "urgent",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Gamification Components",
+    "Description": "Improve streak counter, streak celebration, and level-up celebration effects. Where to find: Streak counter in the app shell; celebrations pop up on daily login / level-up.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "normal",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Loading / Error / Empty States",
+    "Description": "Standardize loading spinners, skeletons, error states, and empty states across v2. Where to find: Shown while any page/tool loads, fails, or has no content yet (e.g. empty chat, empty library).",
+    "Assignee": "Ditzler",
+    "Complexity": "L",
+    "Priority": "urgent",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  },
+  {
+    "Title": "V2 Tier-Lock / Upgrade Prompts",
+    "Description": "Standardize the locked-feature and upgrade prompt UI on tier-gated pages/tools. Where to find: Sidebar > Tools > any locked tool card (as a Base user), and gated pages like Chat/Creator/Community.",
+    "Assignee": "Ditzler",
+    "Complexity": "M",
+    "Priority": "urgent",
+    "Deliverables": [
+      "UX improvements: make it intuitive for first-time users (clear labels, obvious next steps, reduced clutter)",
+      "Simplify layout where it reduces confusion (layout changes allowed if they improve usability)",
+      "Maintain existing functionality",
+      "Apply v2 theme (colors, fonts, components)",
+      "Mobile responsive",
+      "Dark/light mode support"
+    ]
+  }
+]
