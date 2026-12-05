@@ -53,6 +53,8 @@ interface SidebarItem {
   activePaths?: string[];
   // A way to buy something; hidden while subscriptions are paused.
   purchase?: boolean;
+  // Kept in the catalogue / routes, but omitted from the sidebar.
+  hidden?: boolean;
 }
 
 interface SidebarSection {
@@ -117,22 +119,23 @@ const sections: SidebarSection[] = [
           "/v2/showcase",
           "/v2/forums",
         ],
+        hidden: true,
       },
-      { title: "Messages", icon: MessageSquare, url: "/v2/messages" },
+      { title: "Messages", icon: MessageSquare, url: "/v2/messages", hidden: true },
     ],
   },
   {
     label: "Progress",
     items: [
-      { title: "My Progress", icon: Flame, url: "/v2/my-progress" },
-      { title: "Badges", icon: Star, url: "/v2/badges" },
-      { title: "Challenges", icon: Trophy, url: "/v2/challenges" },
-      { title: "Leaderboard", icon: Medal, url: "/v2/leaderboard" },
+      { title: "My Progress", icon: Flame, url: "/v2/my-progress", hidden: true },
+      { title: "Badges", icon: Star, url: "/v2/badges", hidden: true },
+      { title: "Challenges", icon: Trophy, url: "/v2/challenges", hidden: true },
+      { title: "Leaderboard", icon: Medal, url: "/v2/leaderboard", hidden: true },
     ],
   },
   {
     label: "Account",
-    items: [{ title: "Top up", icon: Wallet, url: "/v2/top-up", purchase: true }],
+    items: [{ title: "Top up", icon: Wallet, url: "/v2/top-up", purchase: true, hidden: true }],
   },
 ];
 
@@ -199,7 +202,9 @@ export default function V2Sidebar({ isDark, scale = 1 }: V2SidebarProps) {
   const visibleSections = sections
     .map((section) => ({
       ...section,
-      items: section.items.filter((item) => subscriptionsEnabled || !item.purchase),
+      items: section.items.filter(
+        (item) => !item.hidden && (subscriptionsEnabled || !item.purchase),
+      ),
     }))
     .filter((section) => section.items.length > 0);
 
@@ -286,9 +291,7 @@ export default function V2Sidebar({ isDark, scale = 1 }: V2SidebarProps) {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        <div className="mt-auto pb-2">
-          <GamificationPanel />
-        </div>
+        {/* GamificationPanel hidden with Community / Progress nav items */}
       </SidebarContent>
 
       <SidebarRail />

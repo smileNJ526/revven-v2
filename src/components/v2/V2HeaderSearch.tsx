@@ -43,7 +43,7 @@ const PAGES: SearchEntry[] = [
   { title: "My eBooks", route: "/v2/my-library?tab=ebooks", kind: "page" },
   { title: "My Image Packs", route: "/v2/my-library?tab=packs", kind: "page" },
   { title: "Community Images", route: "/v2/my-library?tab=community", kind: "page" },
-  { title: "Community Hub", route: "/v2/community-hub", kind: "page" },
+  // Community Hub hidden from nav/search (route kept).
   { title: "Tools Guide", route: "/v2/tools-helper", kind: "page" },
 ];
 

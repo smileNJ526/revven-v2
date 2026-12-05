@@ -1,6 +1,7 @@
 import Stripe from "npm:stripe@14.21.0";
 import { createClient } from "npm:@supabase/supabase-js@2.58.0";
 import { resolvePurchase } from "../_shared/credit-pricing.ts";
+import { SUBSCRIPTIONS_PAUSED_ERROR, subscriptionsPaused } from "../_shared/subscriptions.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -76,6 +77,10 @@ Deno.serve(async (req) => {
 
     if (userError || !user) {
       return jsonResponse({ error: "Unauthorized: invalid token" }, 401);
+    }
+
+    if (await subscriptionsPaused(supabaseClient)) {
+      return jsonResponse(SUBSCRIPTIONS_PAUSED_ERROR, 403);
     }
 
     const { pack, credits, success_url, cancel_url } = (await req.json().catch(() => ({}))) as {

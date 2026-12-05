@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import V2HeaderSearch from "@/components/v2/V2HeaderSearch";
 import { V2TierBadge, type V2Tier } from "@/components/v2/tier-lock/V2TierLock";
+import { useSubscriptionsEnabled } from "@/hooks/useSubscriptionsEnabled";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -90,6 +91,7 @@ export default function V2Header({
 }: V2HeaderProps) {
   const { user, signOut } = useAuth();
   const { data: profile } = useUserProfile();
+  const { enabled: subscriptionsEnabled } = useSubscriptionsEnabled();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const initial = userName.slice(0, 1).toUpperCase();
@@ -301,9 +303,11 @@ export default function V2Header({
                 <V2MenuLink to="/v2/profile">
                   <User className="mr-2 h-4 w-4" /> Profile
                 </V2MenuLink>
-                <V2MenuLink to="/v2/billing">
-                  <CreditCard className="mr-2 h-4 w-4" /> Plan &amp; Billing
-                </V2MenuLink>
+                {subscriptionsEnabled && (
+                  <V2MenuLink to="/v2/billing">
+                    <CreditCard className="mr-2 h-4 w-4" /> Plan &amp; Billing
+                  </V2MenuLink>
+                )}
                 <V2MenuLink to="/v2/knowledge-bases">
                   <BookOpen className="mr-2 h-4 w-4" /> Knowledge Bases
                 </V2MenuLink>
