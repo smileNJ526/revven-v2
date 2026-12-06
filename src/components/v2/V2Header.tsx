@@ -10,7 +10,6 @@ import {
   Moon,
   User,
   Settings,
-  CreditCard,
   BookOpen,
   Gift,
   MessageSquarePlus,
@@ -301,9 +300,7 @@ export default function V2Header({
                 <V2MenuLink to="/v2/profile">
                   <User className="mr-2 h-4 w-4" /> Profile
                 </V2MenuLink>
-                <V2MenuLink to="/v2/billing">
-                  <CreditCard className="mr-2 h-4 w-4" /> Plan &amp; Billing
-                </V2MenuLink>
+                {/* Plan & Billing kept at /v2/billing — hidden from the menu */}
                 <V2MenuLink to="/v2/knowledge-bases">
                   <BookOpen className="mr-2 h-4 w-4" /> Knowledge Bases
                 </V2MenuLink>
