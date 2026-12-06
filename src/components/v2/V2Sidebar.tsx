@@ -10,8 +10,6 @@ import {
   Flame,
   Library,
   Medal,
-  Zap,
-  Calendar,
   Bot,
   Sparkles,
   Wallet,
@@ -19,16 +17,8 @@ import {
 } from "lucide-react";
 import logoUrl from "@/assets/revven-v2-logo.svg";
 import { cn } from "@/lib/utils";
-import {
-  useCommunityStats,
-  getXPForNextLevel,
-} from "@/hooks/useCommunityStats";
-import { StreakCounter } from "@/components/community/StreakCounter";
-import { useUserProfile } from "@/hooks/useUserProfile";
 import { useSubscriptionsEnabled } from "@/hooks/useSubscriptionsEnabled";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { DEFAULT_EVENT_LINK } from "@/config/navigation";
-import { Progress } from "@/components/ui/progress";
 import { Link, useLocation } from "react-router";
 import {
   Sidebar,
@@ -144,56 +134,6 @@ interface V2SidebarProps {
   scale?: number;
 }
 
-function QuickLinks() {
-  const { data: profile } = useUserProfile();
-  const eventLink = profile?.referrer_affiliate_link || DEFAULT_EVENT_LINK;
-
-  return (
-    <SidebarMenuItem>
-      <SidebarMenuButton
-        asChild
-        tooltip="Free AI Event"
-        className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
-      >
-        <a href={eventLink} target="_blank" rel="noopener noreferrer">
-          <Calendar />
-          <span>Free AI Event</span>
-        </a>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-  );
-}
-
-function GamificationPanel() {
-  const { data: stats } = useCommunityStats();
-
-  if (!stats) {
-    return (
-      <div className="mx-2 mb-2 h-20 animate-pulse rounded-md bg-sidebar-accent/50 group-data-[collapsible=icon]:hidden" />
-    );
-  }
-
-  const progress = getXPForNextLevel(stats.total_xp, stats.level);
-
-  return (
-    <div className="mx-2 mb-2 rounded-md border border-sidebar-border bg-sidebar-accent/40 p-3 group-data-[collapsible=icon]:hidden">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-sm font-semibold text-sidebar-foreground">
-          <Zap className="h-4 w-4 text-primary" />
-          Level {stats.level}
-        </div>
-        <StreakCounter size="sm" />
-      </div>
-      <p className="mt-1 text-xs text-muted-foreground">{stats.rank_name}</p>
-      <Progress value={progress.percentage} className="mt-2 h-2" />
-      <p className="mt-1 text-[11px] text-muted-foreground">
-        {progress.current.toLocaleString()} / {progress.required.toLocaleString()} XP to Level{" "}
-        {Math.min(stats.level + 1, 10)}
-      </p>
-    </div>
-  );
-}
-
 export default function V2Sidebar({ isDark, scale = 1 }: V2SidebarProps) {
   const isMobile = useIsMobile();
   const { setOpenMobile } = useSidebar();
@@ -283,15 +223,6 @@ export default function V2Sidebar({ isDark, scale = 1 }: V2SidebarProps) {
           </SidebarGroup>
         ))}
 
-        <SidebarGroup>
-          <SidebarGroupLabel>Quick Links</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <QuickLinks />
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-        {/* GamificationPanel hidden with Community / Progress nav items */}
       </SidebarContent>
 
       <SidebarRail />
