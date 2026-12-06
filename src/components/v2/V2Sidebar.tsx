@@ -62,6 +62,7 @@ const sections: SidebarSection[] = [
         icon: Bot,
         url: "/v2/revs",
         tooltip: "Revven Agent",
+        hidden: true,
       },
       {
         title: "Prompter",
